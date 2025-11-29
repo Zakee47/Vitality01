@@ -7,7 +7,8 @@ import {
   ChatSession,
   HealthGoal,
   FocusArea,
-  SleepData
+  SleepData,
+  SleepStage
 } from '@/types/health';
 
 const defaultProfile: UserProfile = {
@@ -32,231 +33,170 @@ const defaultMetrics: HealthMetrics = {
   energyLevel: 88,
 };
 
-const defaultWorkouts: WorkoutEntry[] = [
-  {
-    id: '1',
-    type: 'Indoor Walk',
-    duration: 35,
-    calories: 180,
-    distance: 3.22,
-    timestamp: new Date(),
+function generateRandomBetween(min: number, max: number, decimals: number = 1): number {
+  const value = min + Math.random() * (max - min);
+  return Number(value.toFixed(decimals));
+}
+
+function generateSleepStages(bedTimeHour: number, totalSleepHours: number): SleepStage[] {
+  const stages: SleepStage[] = [];
+  const stageTypes: Array<'awake' | 'light' | 'deep' | 'rem'> = ['awake', 'light', 'deep', 'rem'];
+  
+  let currentHour = bedTimeHour;
+  let currentMinute = Math.floor(Math.random() * 30);
+  
+  stages.push({ time: formatTime(currentHour, currentMinute), stage: 'awake' });
+  
+  currentMinute += 5 + Math.floor(Math.random() * 15);
+  if (currentMinute >= 60) {
+    currentHour = (currentHour + 1) % 24;
+    currentMinute -= 60;
   }
+  
+  const numStages = 10 + Math.floor(Math.random() * 6);
+  const typicalPattern = ['light', 'deep', 'deep', 'light', 'rem', 'light', 'deep', 'light', 'rem', 'light', 'awake'];
+  
+  for (let i = 0; i < numStages; i++) {
+    const stageIndex = Math.min(i, typicalPattern.length - 1);
+    let stage = typicalPattern[stageIndex] as 'awake' | 'light' | 'deep' | 'rem';
+    
+    if (Math.random() < 0.2) {
+      stage = stageTypes[1 + Math.floor(Math.random() * 3)] as 'light' | 'deep' | 'rem';
+    }
+    
+    stages.push({ time: formatTime(currentHour, currentMinute), stage });
+    
+    const duration = 20 + Math.floor(Math.random() * 50);
+    currentMinute += duration;
+    while (currentMinute >= 60) {
+      currentHour = (currentHour + 1) % 24;
+      currentMinute -= 60;
+    }
+  }
+  
+  stages.push({ time: formatTime(currentHour, currentMinute), stage: 'awake' });
+  
+  return stages;
+}
+
+function formatTime(hour: number, minute: number): string {
+  const h = hour % 24;
+  const m = Math.min(Math.max(minute, 0), 59);
+  return `${h}:${m.toString().padStart(2, '0')}`;
+}
+
+function formatTimeAMPM(hour: number, minute: number): string {
+  const h = hour % 24;
+  const m = Math.min(Math.max(minute, 0), 59);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const displayHour = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return `${displayHour}:${m.toString().padStart(2, '0')} ${ampm}`;
+}
+
+function generateMockSleepData(): SleepData[] {
+  const sleepData: SleepData[] = [];
+  const now = new Date();
+  
+  for (let i = 30; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+    date.setHours(0, 0, 0, 0);
+    
+    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+    
+    const baseBedHour = isWeekend ? 24 : 23;
+    const bedHour = baseBedHour + Math.floor(Math.random() * 2) - 1;
+    const bedMinute = Math.floor(Math.random() * 60);
+    
+    const totalSleep = isWeekend 
+      ? generateRandomBetween(6.5, 8.5, 1)
+      : generateRandomBetween(5.0, 7.5, 1);
+    
+    const timeInBed = totalSleep + generateRandomBetween(0.3, 1.5, 1);
+    
+    const wakeHour = Math.floor((bedHour + timeInBed) % 24);
+    const wakeMinute = Math.floor((timeInBed % 1) * 60);
+    
+    const sleepQuality = Math.round(40 + Math.random() * 50);
+    const regularity = Math.round(20 + Math.random() * 60);
+    const asleepAfter = 5 + Math.floor(Math.random() * 20);
+    const snoreTime = Math.floor(Math.random() * 60);
+    
+    const moods: Array<'great' | 'ok' | 'bad'> = ['great', 'ok', 'bad'];
+    const moodIndex = sleepQuality >= 70 ? 0 : sleepQuality >= 50 ? 1 : 2;
+    const wakeUpMood = moods[moodIndex + Math.floor(Math.random() * 2) - 1] || moods[moodIndex];
+    
+    const stages = generateSleepStages(bedHour, totalSleep);
+    
+    sleepData.push({
+      date,
+      totalSleep,
+      timeInBed,
+      sleepQuality,
+      bedTime: formatTimeAMPM(bedHour, bedMinute),
+      wakeTime: formatTimeAMPM(wakeHour, wakeMinute),
+      asleepAfter,
+      regularity,
+      snoreTime,
+      wakeUpMood: wakeUpMood as 'great' | 'ok' | 'bad',
+      stages,
+      heartRateAvg: Math.round(55 + Math.random() * 15),
+      heartRateMin: Math.round(45 + Math.random() * 12),
+    });
+  }
+  
+  return sleepData;
+}
+
+const workoutTypeOptions = [
+  { type: 'Running', icon: 'walk-outline', caloriesPerMin: 10 },
+  { type: 'Strength Training', icon: 'barbell-outline', caloriesPerMin: 8 },
+  { type: 'Yoga', icon: 'body-outline', caloriesPerMin: 4 },
+  { type: 'Cycling', icon: 'bicycle-outline', caloriesPerMin: 9 },
+  { type: 'Swimming', icon: 'water-outline', caloriesPerMin: 11 },
+  { type: 'HIIT', icon: 'flash-outline', caloriesPerMin: 12 },
+  { type: 'Indoor Walk', icon: 'walk-outline', caloriesPerMin: 5 },
+  { type: 'Outdoor Run', icon: 'walk-outline', caloriesPerMin: 11 },
+  { type: 'Pilates', icon: 'body-outline', caloriesPerMin: 5 },
+  { type: 'CrossFit', icon: 'barbell-outline', caloriesPerMin: 13 },
 ];
 
-const defaultSleepData: SleepData[] = [
-  {
-    date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
-    totalSleep: 6.5,
-    timeInBed: 7.8,
-    sleepQuality: 72,
-    bedTime: '11:30 PM',
-    wakeTime: '7:18 AM',
-    asleepAfter: 12,
-    regularity: 45,
-    snoreTime: 32,
-    wakeUpMood: 'ok',
-    stages: [
-      { time: '11:30', stage: 'awake' },
-      { time: '11:45', stage: 'light' },
-      { time: '12:15', stage: 'deep' },
-      { time: '1:30', stage: 'deep' },
-      { time: '2:15', stage: 'light' },
-      { time: '2:45', stage: 'rem' },
-      { time: '3:30', stage: 'light' },
-      { time: '4:00', stage: 'deep' },
-      { time: '5:00', stage: 'light' },
-      { time: '5:30', stage: 'rem' },
-      { time: '6:15', stage: 'light' },
-      { time: '6:45', stage: 'awake' },
-      { time: '7:00', stage: 'light' },
-      { time: '7:18', stage: 'awake' },
-    ],
-    heartRateAvg: 62,
-    heartRateMin: 52,
-  },
-  {
-    date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    totalSleep: 7.2,
-    timeInBed: 8.0,
-    sleepQuality: 78,
-    bedTime: '10:45 PM',
-    wakeTime: '6:45 AM',
-    asleepAfter: 8,
-    regularity: 52,
-    snoreTime: 28,
-    wakeUpMood: 'great',
-    stages: [
-      { time: '10:45', stage: 'awake' },
-      { time: '10:55', stage: 'light' },
-      { time: '11:30', stage: 'deep' },
-      { time: '12:45', stage: 'deep' },
-      { time: '1:30', stage: 'light' },
-      { time: '2:00', stage: 'rem' },
-      { time: '2:45', stage: 'light' },
-      { time: '3:15', stage: 'deep' },
-      { time: '4:30', stage: 'light' },
-      { time: '5:00', stage: 'rem' },
-      { time: '5:45', stage: 'light' },
-      { time: '6:15', stage: 'awake' },
-      { time: '6:30', stage: 'light' },
-      { time: '6:45', stage: 'awake' },
-    ],
-    heartRateAvg: 58,
-    heartRateMin: 49,
-  },
-  {
-    date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
-    totalSleep: 5.8,
-    timeInBed: 6.5,
-    sleepQuality: 65,
-    bedTime: '12:15 AM',
-    wakeTime: '6:45 AM',
-    asleepAfter: 15,
-    regularity: 38,
-    snoreTime: 45,
-    wakeUpMood: 'bad',
-    stages: [
-      { time: '12:15', stage: 'awake' },
-      { time: '12:30', stage: 'light' },
-      { time: '1:00', stage: 'light' },
-      { time: '1:30', stage: 'deep' },
-      { time: '2:30', stage: 'light' },
-      { time: '3:00', stage: 'awake' },
-      { time: '3:15', stage: 'light' },
-      { time: '3:45', stage: 'rem' },
-      { time: '4:15', stage: 'light' },
-      { time: '4:45', stage: 'deep' },
-      { time: '5:30', stage: 'light' },
-      { time: '6:00', stage: 'awake' },
-      { time: '6:20', stage: 'light' },
-      { time: '6:45', stage: 'awake' },
-    ],
-    heartRateAvg: 65,
-    heartRateMin: 54,
-  },
-  {
-    date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    totalSleep: 6.8,
-    timeInBed: 7.5,
-    sleepQuality: 74,
-    bedTime: '11:00 PM',
-    wakeTime: '6:30 AM',
-    asleepAfter: 10,
-    regularity: 48,
-    snoreTime: 35,
-    wakeUpMood: 'ok',
-    stages: [
-      { time: '11:00', stage: 'awake' },
-      { time: '11:12', stage: 'light' },
-      { time: '11:45', stage: 'deep' },
-      { time: '1:00', stage: 'deep' },
-      { time: '1:45', stage: 'light' },
-      { time: '2:15', stage: 'rem' },
-      { time: '3:00', stage: 'light' },
-      { time: '3:30', stage: 'deep' },
-      { time: '4:30', stage: 'light' },
-      { time: '5:00', stage: 'rem' },
-      { time: '5:30', stage: 'light' },
-      { time: '6:00', stage: 'awake' },
-      { time: '6:15', stage: 'light' },
-      { time: '6:30', stage: 'awake' },
-    ],
-    heartRateAvg: 60,
-    heartRateMin: 50,
-  },
-  {
-    date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    totalSleep: 7.5,
-    timeInBed: 8.2,
-    sleepQuality: 82,
-    bedTime: '10:30 PM',
-    wakeTime: '6:42 AM',
-    asleepAfter: 6,
-    regularity: 58,
-    snoreTime: 22,
-    wakeUpMood: 'great',
-    stages: [
-      { time: '10:30', stage: 'awake' },
-      { time: '10:38', stage: 'light' },
-      { time: '11:15', stage: 'deep' },
-      { time: '12:30', stage: 'deep' },
-      { time: '1:15', stage: 'light' },
-      { time: '1:45', stage: 'rem' },
-      { time: '2:30', stage: 'light' },
-      { time: '3:00', stage: 'deep' },
-      { time: '4:15', stage: 'light' },
-      { time: '4:45', stage: 'rem' },
-      { time: '5:30', stage: 'light' },
-      { time: '6:00', stage: 'rem' },
-      { time: '6:30', stage: 'light' },
-      { time: '6:42', stage: 'awake' },
-    ],
-    heartRateAvg: 56,
-    heartRateMin: 48,
-  },
-  {
-    date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-    totalSleep: 4.4,
-    timeInBed: 7.9,
-    sleepQuality: 42,
-    bedTime: '2:05 AM',
-    wakeTime: '9:20 AM',
-    asleepAfter: 8,
-    regularity: 0,
-    snoreTime: 49,
-    wakeUpMood: 'ok',
-    stages: [
-      { time: '2:05', stage: 'awake' },
-      { time: '2:15', stage: 'light' },
-      { time: '2:45', stage: 'deep' },
-      { time: '3:30', stage: 'deep' },
-      { time: '4:00', stage: 'light' },
-      { time: '4:30', stage: 'rem' },
-      { time: '5:00', stage: 'light' },
-      { time: '5:30', stage: 'awake' },
-      { time: '5:45', stage: 'light' },
-      { time: '6:15', stage: 'deep' },
-      { time: '7:00', stage: 'light' },
-      { time: '7:30', stage: 'rem' },
-      { time: '8:00', stage: 'light' },
-      { time: '8:30', stage: 'awake' },
-      { time: '9:00', stage: 'light' },
-      { time: '9:20', stage: 'awake' },
-    ],
-    heartRateAvg: 68,
-    heartRateMin: 52,
-  },
-  {
-    date: new Date(),
-    totalSleep: 6.2,
-    timeInBed: 7.4,
-    sleepQuality: 68,
-    bedTime: '11:15 PM',
-    wakeTime: '6:38 AM',
-    asleepAfter: 11,
-    regularity: 42,
-    snoreTime: 38,
-    wakeUpMood: 'ok',
-    stages: [
-      { time: '11:15', stage: 'awake' },
-      { time: '11:30', stage: 'light' },
-      { time: '12:00', stage: 'deep' },
-      { time: '1:00', stage: 'deep' },
-      { time: '2:00', stage: 'light' },
-      { time: '2:30', stage: 'rem' },
-      { time: '3:00', stage: 'light' },
-      { time: '3:30', stage: 'deep' },
-      { time: '4:30', stage: 'light' },
-      { time: '5:00', stage: 'rem' },
-      { time: '5:30', stage: 'light' },
-      { time: '6:00', stage: 'awake' },
-      { time: '6:15', stage: 'light' },
-      { time: '6:38', stage: 'awake' },
-    ],
-    heartRateAvg: 61,
-    heartRateMin: 51,
-  },
-];
+function generateMockWorkouts(): WorkoutEntry[] {
+  const workouts: WorkoutEntry[] = [];
+  const now = new Date();
+  
+  for (let i = 30; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+    
+    const numWorkouts = Math.random() < 0.3 ? 0 : Math.random() < 0.7 ? 1 : 2;
+    
+    for (let j = 0; j < numWorkouts; j++) {
+      const workoutType = workoutTypeOptions[Math.floor(Math.random() * workoutTypeOptions.length)];
+      const duration = 15 + Math.floor(Math.random() * 60);
+      const calories = Math.round(duration * workoutType.caloriesPerMin * (0.8 + Math.random() * 0.4));
+      
+      const workoutTime = new Date(date);
+      workoutTime.setHours(6 + Math.floor(Math.random() * 14), Math.floor(Math.random() * 60), 0, 0);
+      
+      const hasDistance = ['Running', 'Cycling', 'Indoor Walk', 'Outdoor Run', 'Swimming'].includes(workoutType.type);
+      
+      workouts.push({
+        id: `${date.getTime()}-${j}`,
+        type: workoutType.type,
+        duration,
+        calories,
+        distance: hasDistance ? generateRandomBetween(1.5, 10, 2) : undefined,
+        timestamp: workoutTime,
+      });
+    }
+  }
+  
+  return workouts.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+}
+
+const defaultWorkouts: WorkoutEntry[] = generateMockWorkouts();
+const defaultSleepData: SleepData[] = generateMockSleepData();
 
 let globalProfile = { ...defaultProfile };
 let globalMetrics = { ...defaultMetrics };
@@ -287,6 +227,29 @@ export const useHealthStore = () => {
     sleepData: globalSleepData,
     chatSessions: globalChatSessions,
     currentChat: globalCurrentChat,
+    
+    getSleepDataForDate: (date: Date) => {
+      return globalSleepData.find(s => {
+        const sleepDate = new Date(s.date);
+        return sleepDate.toDateString() === date.toDateString();
+      });
+    },
+    
+    getWorkoutsForDate: (date: Date) => {
+      return globalWorkouts.filter(w => {
+        const workoutDate = new Date(w.timestamp);
+        return workoutDate.toDateString() === date.toDateString();
+      });
+    },
+    
+    getWorkoutsForWeek: (endDate: Date) => {
+      const startDate = new Date(endDate);
+      startDate.setDate(startDate.getDate() - 6);
+      return globalWorkouts.filter(w => {
+        const workoutDate = new Date(w.timestamp);
+        return workoutDate >= startDate && workoutDate <= endDate;
+      });
+    },
     
     updateProfile: (updates: Partial<UserProfile>) => {
       globalProfile = { ...globalProfile, ...updates };
