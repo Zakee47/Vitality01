@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { CircularProgress, MetricCard, Button } from '@/components/health';
+import { CircularProgress, MetricCard, Button, CalendarModal } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
 import { NothingColors, HealthColors } from '@/constants/Colors';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -16,27 +16,70 @@ const workoutTypes = [
 ];
 
 export default function FitnessScreen() {
-  const { metrics, workouts, addWorkout } = useHealthStore();
+  const { metrics, workouts, addWorkout, getWorkoutsForDate, getWorkoutsForWeek } = useHealthStore();
   const { width } = useWindowDimensions();
   const responsive = useResponsive();
   const [showAddWorkout, setShowAddWorkout] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedType, setSelectedType] = useState('');
   const [duration, setDuration] = useState('');
   const [calories, setCalories] = useState('');
 
-  const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
+  const isToday = useMemo(() => {
+    const today = new Date();
+    return selectedDate.toDateString() === today.toDateString();
+  }, [selectedDate]);
+
+  const formattedDate = useMemo(() => {
+    const today = new Date();
+    const dateToFormat = selectedDate;
+    
+    if (dateToFormat.toDateString() === today.toDateString()) {
+      return today.toLocaleDateString('en-US', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
+    }
+    
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (dateToFormat.toDateString() === yesterday.toDateString()) {
+      return 'Yesterday';
+    }
+    
+    return dateToFormat.toLocaleDateString('en-US', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+  }, [selectedDate]);
+
+  const dayWorkouts = useMemo(() => {
+    return getWorkoutsForDate(selectedDate);
+  }, [selectedDate, workouts]);
+
+  const weekWorkouts = useMemo(() => {
+    return getWorkoutsForWeek(selectedDate);
+  }, [selectedDate, workouts]);
 
   const weeklyGoal = 150;
-  const weeklyMinutes = workouts.reduce((acc, w) => acc + w.duration, 0);
+  const weeklyMinutes = weekWorkouts.reduce((acc, w) => acc + w.duration, 0);
   const weeklyProgress = Math.min((weeklyMinutes / weeklyGoal) * 100, 100);
+  const weeklyCalories = weekWorkouts.reduce((acc, w) => acc + w.calories, 0);
   
   const horizontalPadding = responsive.spacing.lg;
   const ringSize = responsive.isSmallDevice ? 100 : 130;
   const workoutCardWidth = (width - (horizontalPadding * 2) - 20) / 3;
+
+  const hasDataForDate = (date: Date) => {
+    return getWorkoutsForDate(date).length > 0;
+  };
+
+  const handleDateSelect = (date: Date) => {
+    setSelectedDate(date);
+  };
 
   const handleAddWorkout = () => {
     if (selectedType && duration) {
@@ -62,10 +105,13 @@ export default function FitnessScreen() {
       >
         <View style={[styles.header, { paddingHorizontal: horizontalPadding }]}>
           <View>
-            <Text style={[styles.headerDate, { fontSize: responsive.fontSize.xs }]}>{today.toUpperCase()}</Text>
+            <Text style={[styles.headerDate, { fontSize: responsive.fontSize.xs }]}>{formattedDate.toUpperCase()}</Text>
             <Text style={[styles.headerTitle, { fontSize: responsive.fontSize.xxl + 4 }]}>Fitness</Text>
           </View>
-          <TouchableOpacity style={[styles.calendarButton, { padding: responsive.spacing.sm }]}>
+          <TouchableOpacity 
+            style={[styles.calendarButton, { padding: responsive.spacing.sm }]}
+            onPress={() => setShowCalendar(true)}
+          >
             <Ionicons name="calendar-outline" size={responsive.iconSize.lg} color={NothingColors.text} />
           </TouchableOpacity>
         </View>
@@ -86,12 +132,12 @@ export default function FitnessScreen() {
             <View style={[styles.overviewStats, { marginLeft: responsive.spacing.xl, gap: responsive.spacing.md }]}>
               <View style={[styles.overviewStat, { gap: responsive.spacing.sm }]}>
                 <Ionicons name="flame-outline" size={responsive.iconSize.md} color={HealthColors.strain} />
-                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{workouts.reduce((acc, w) => acc + w.calories, 0)}</Text>
+                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{weeklyCalories}</Text>
                 <Text style={[styles.overviewStatLabel, { fontSize: responsive.fontSize.xs }]}>Calories</Text>
               </View>
               <View style={[styles.overviewStat, { gap: responsive.spacing.sm }]}>
                 <Ionicons name="fitness-outline" size={responsive.iconSize.md} color={HealthColors.success} />
-                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{workouts.length}</Text>
+                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{weekWorkouts.length}</Text>
                 <Text style={[styles.overviewStatLabel, { fontSize: responsive.fontSize.xs }]}>Workouts</Text>
               </View>
               <View style={[styles.overviewStat, { gap: responsive.spacing.sm }]}>
@@ -103,27 +149,29 @@ export default function FitnessScreen() {
           </View>
         </View>
 
-        <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
-          <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>QUICK START</Text>
-          <View style={[styles.workoutGrid, { gap: responsive.spacing.sm }]}>
-            {workoutTypes.map((workout) => (
-              <TouchableOpacity
-                key={workout.id}
-                style={[styles.workoutTypeCard, { width: workoutCardWidth, padding: responsive.spacing.md }]}
-                onPress={() => {
-                  setSelectedType(workout.id);
-                  setShowAddWorkout(true);
-                }}
-                hitSlop={responsive.hitSlop}
-              >
-                <View style={[styles.workoutIcon, { borderColor: workout.color, width: responsive.moderateScale(44), height: responsive.moderateScale(44), borderRadius: responsive.moderateScale(22) }]}>
-                  <Ionicons name={workout.icon as any} size={responsive.iconSize.lg} color={workout.color} />
-                </View>
-                <Text style={[styles.workoutTypeName, { fontSize: responsive.fontSize.xs }]}>{workout.name}</Text>
-              </TouchableOpacity>
-            ))}
+        {isToday && (
+          <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
+            <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>QUICK START</Text>
+            <View style={[styles.workoutGrid, { gap: responsive.spacing.sm }]}>
+              {workoutTypes.map((workout) => (
+                <TouchableOpacity
+                  key={workout.id}
+                  style={[styles.workoutTypeCard, { width: workoutCardWidth, padding: responsive.spacing.md }]}
+                  onPress={() => {
+                    setSelectedType(workout.id);
+                    setShowAddWorkout(true);
+                  }}
+                  hitSlop={responsive.hitSlop}
+                >
+                  <View style={[styles.workoutIcon, { borderColor: workout.color, width: responsive.moderateScale(44), height: responsive.moderateScale(44), borderRadius: responsive.moderateScale(22) }]}>
+                    <Ionicons name={workout.icon as any} size={responsive.iconSize.lg} color={workout.color} />
+                  </View>
+                  <Text style={[styles.workoutTypeName, { fontSize: responsive.fontSize.xs }]}>{workout.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
+        )}
 
         <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
           <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>HEALTH VITALS</Text>
@@ -158,7 +206,7 @@ export default function FitnessScreen() {
             />
             <MetricCard
               title="Active"
-              value={485}
+              value={dayWorkouts.reduce((acc, w) => acc + w.calories, 0) || 0}
               unit="kcal"
               icon="flame-outline"
               color={HealthColors.strain}
@@ -168,19 +216,27 @@ export default function FitnessScreen() {
 
         <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>RECENT EXERCISE</Text>
-            <TouchableOpacity>
-              <Text style={[styles.seeAll, { fontSize: responsive.fontSize.sm }]}>See All</Text>
-            </TouchableOpacity>
+            <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>
+              {isToday ? 'TODAY\'S WORKOUTS' : 'WORKOUTS'}
+            </Text>
+            {dayWorkouts.length > 0 && (
+              <Text style={[styles.workoutCount, { fontSize: responsive.fontSize.sm }]}>
+                {dayWorkouts.length} workout{dayWorkouts.length !== 1 ? 's' : ''}
+              </Text>
+            )}
           </View>
-          {workouts.length === 0 ? (
+          {dayWorkouts.length === 0 ? (
             <View style={[styles.emptyState, { padding: responsive.spacing.xxl }]}>
               <Ionicons name="fitness-outline" size={responsive.iconSize.xl + 8} color={NothingColors.textMuted} />
-              <Text style={[styles.emptyText, { fontSize: responsive.fontSize.lg }]}>No workouts yet</Text>
-              <Text style={[styles.emptySubtext, { fontSize: responsive.fontSize.md }]}>Start your first workout</Text>
+              <Text style={[styles.emptyText, { fontSize: responsive.fontSize.lg }]}>
+                {isToday ? 'No workouts yet' : 'No workouts this day'}
+              </Text>
+              <Text style={[styles.emptySubtext, { fontSize: responsive.fontSize.md }]}>
+                {isToday ? 'Start your first workout' : 'Rest day or no data recorded'}
+              </Text>
             </View>
           ) : (
-            workouts.slice(-5).reverse().map((workout) => (
+            dayWorkouts.slice().reverse().map((workout) => (
               <View key={workout.id} style={[styles.workoutCard, { padding: responsive.spacing.md }]}>
                 <View style={[styles.workoutCardIcon, { width: responsive.moderateScale(44), height: responsive.moderateScale(44), borderRadius: responsive.moderateScale(22) }]}>
                   <Ionicons name="fitness-outline" size={responsive.iconSize.lg} color={HealthColors.success} />
@@ -205,12 +261,23 @@ export default function FitnessScreen() {
         </View>
       </ScrollView>
 
-      <TouchableOpacity 
-        style={[styles.fab, { width: responsive.moderateScale(56), height: responsive.moderateScale(56), borderRadius: responsive.moderateScale(28), right: horizontalPadding }]}
-        onPress={() => setShowAddWorkout(true)}
-      >
-        <Ionicons name="add" size={responsive.iconSize.xl} color={NothingColors.background} />
-      </TouchableOpacity>
+      {isToday && (
+        <TouchableOpacity 
+          style={[styles.fab, { width: responsive.moderateScale(56), height: responsive.moderateScale(56), borderRadius: responsive.moderateScale(28), right: horizontalPadding }]}
+          onPress={() => setShowAddWorkout(true)}
+        >
+          <Ionicons name="add" size={responsive.iconSize.xl} color={NothingColors.background} />
+        </TouchableOpacity>
+      )}
+
+      <CalendarModal
+        visible={showCalendar}
+        onClose={() => setShowCalendar(false)}
+        onSelectDate={handleDateSelect}
+        selectedDate={selectedDate}
+        hasDataForDate={hasDataForDate}
+        accentColor={HealthColors.success}
+      />
 
       <Modal
         visible={showAddWorkout}
@@ -370,6 +437,11 @@ const styles = StyleSheet.create({
   seeAll: {
     color: NothingColors.accent,
     fontWeight: '500',
+    marginBottom: 14,
+  },
+  workoutCount: {
+    color: NothingColors.textSecondary,
+    fontFamily: 'monospace',
     marginBottom: 14,
   },
   workoutGrid: {

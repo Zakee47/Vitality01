@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Line, Text as SvgText } from 'react-native-svg';
@@ -6,6 +6,7 @@ import { useHealthStore } from '@/stores/healthStore';
 import { NothingColors, HealthColors } from '@/constants/Colors';
 import { SleepData } from '@/types/health';
 import { useResponsive } from '@/hooks/useResponsive';
+import { CalendarModal } from '@/components/health';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -104,16 +105,34 @@ function SleepStagesChart({ data, chartWidth }: { data: SleepData; chartWidth: n
 }
 
 export default function SleepScreen() {
-  const { sleepData } = useHealthStore();
+  const { sleepData, getSleepDataForDate } = useHealthStore();
   const { width } = useWindowDimensions();
   const responsive = useResponsive();
-  const last7Days = sleepData.slice(-7);
-  const [selectedIndex, setSelectedIndex] = useState(last7Days.length - 1);
   
-  const selectedData = last7Days[selectedIndex] || last7Days[last7Days.length - 1];
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [showCalendar, setShowCalendar] = useState(false);
+  
+  const weekData = useMemo(() => {
+    const days: SleepData[] = [];
+    const endDate = new Date(selectedDate);
+    
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(endDate);
+      date.setDate(date.getDate() - i);
+      const data = getSleepDataForDate(date);
+      if (data) {
+        days.push(data);
+      }
+    }
+    return days;
+  }, [selectedDate, sleepData]);
+
+  const [selectedDayIndex, setSelectedDayIndex] = useState(weekData.length - 1);
+  
+  const selectedData = weekData[selectedDayIndex] || weekData[weekData.length - 1];
   
   const getDayOfWeek = (date: Date) => {
-    return date.getDay();
+    return new Date(date).getDay();
   };
 
   const getMoodEmoji = (mood: string) => {
@@ -134,10 +153,66 @@ export default function SleepScreen() {
     }
   };
 
+  const formatDateHeader = (date: Date) => {
+    const today = new Date();
+    const dateObj = new Date(date);
+    
+    if (dateObj.toDateString() === today.toDateString()) {
+      return 'Today';
+    }
+    
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (dateObj.toDateString() === yesterday.toDateString()) {
+      return 'Yesterday';
+    }
+    
+    return dateObj.toLocaleDateString('en-US', { 
+      weekday: 'short',
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
+
+  const hasDataForDate = (date: Date) => {
+    return getSleepDataForDate(date) !== undefined;
+  };
+
+  const handleDateSelect = (date: Date) => {
+    setSelectedDate(date);
+    setSelectedDayIndex(6);
+  };
+
   const horizontalPadding = responsive.spacing.lg;
   const chartWidth = width - (horizontalPadding * 2) - 80;
   const statCardWidth = (width - (horizontalPadding * 2) - 20) / 3;
   const dayButtonSize = responsive.isSmallDevice ? 36 : 40;
+
+  if (!selectedData) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={[styles.emptyState, { padding: responsive.spacing.xxl }]}>
+          <Ionicons name="moon-outline" size={48} color={NothingColors.textMuted} />
+          <Text style={styles.emptyText}>No sleep data for this date</Text>
+          <TouchableOpacity
+            style={[styles.calendarButtonLarge, { marginTop: responsive.spacing.lg }]}
+            onPress={() => setShowCalendar(true)}
+          >
+            <Ionicons name="calendar-outline" size={responsive.iconSize.md} color={HealthColors.sleep} />
+            <Text style={[styles.calendarButtonText, { color: HealthColors.sleep }]}>Select Different Date</Text>
+          </TouchableOpacity>
+        </View>
+        <CalendarModal
+          visible={showCalendar}
+          onClose={() => setShowCalendar(false)}
+          onSelectDate={handleDateSelect}
+          selectedDate={selectedDate}
+          hasDataForDate={hasDataForDate}
+          accentColor={HealthColors.sleep}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -147,16 +222,24 @@ export default function SleepScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <View style={[styles.header, { paddingHorizontal: horizontalPadding }]}>
-          <Text style={[styles.headerTitle, { fontSize: responsive.fontSize.xxl }]}>Sleep Monitor</Text>
-          <View style={[styles.headerIcon, { width: dayButtonSize, height: dayButtonSize, borderRadius: dayButtonSize / 2 }]}>
-            <Ionicons name="moon" size={responsive.iconSize.md} color={HealthColors.sleep} />
+          <View>
+            <Text style={[styles.headerSubtitle, { fontSize: responsive.fontSize.xs }]}>
+              {formatDateHeader(selectedDate).toUpperCase()}
+            </Text>
+            <Text style={[styles.headerTitle, { fontSize: responsive.fontSize.xxl }]}>Sleep Monitor</Text>
           </View>
+          <TouchableOpacity 
+            style={[styles.headerIcon, { width: dayButtonSize, height: dayButtonSize, borderRadius: dayButtonSize / 2 }]}
+            onPress={() => setShowCalendar(true)}
+          >
+            <Ionicons name="calendar-outline" size={responsive.iconSize.md} color={HealthColors.sleep} />
+          </TouchableOpacity>
         </View>
 
         <View style={[styles.daySelector, { paddingHorizontal: horizontalPadding }]}>
-          {last7Days.map((data, index) => {
+          {weekData.map((data, index) => {
             const dayIndex = getDayOfWeek(data.date);
-            const isSelected = index === selectedIndex;
+            const isSelected = index === selectedDayIndex;
             
             return (
               <TouchableOpacity
@@ -166,7 +249,7 @@ export default function SleepScreen() {
                   { width: dayButtonSize, height: dayButtonSize, borderRadius: dayButtonSize / 2 },
                   isSelected && styles.dayButtonSelected,
                 ]}
-                onPress={() => setSelectedIndex(index)}
+                onPress={() => setSelectedDayIndex(index)}
                 hitSlop={responsive.hitSlop}
               >
                 <Text style={[
@@ -308,6 +391,15 @@ export default function SleepScreen() {
           <Text style={[styles.shareButtonText, { fontSize: responsive.fontSize.md }]}>Share sleep report</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <CalendarModal
+        visible={showCalendar}
+        onClose={() => setShowCalendar(false)}
+        onSelectDate={handleDateSelect}
+        selectedDate={selectedDate}
+        hasDataForDate={hasDataForDate}
+        accentColor={HealthColors.sleep}
+      />
     </SafeAreaView>
   );
 }
@@ -329,6 +421,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 16,
     marginBottom: 20,
+  },
+  headerSubtitle: {
+    color: NothingColors.textSecondary,
+    letterSpacing: 1,
+    fontWeight: '500',
+    marginBottom: 4,
   },
   headerTitle: {
     fontWeight: '300',
@@ -548,5 +646,29 @@ const styles = StyleSheet.create({
   shareButtonText: {
     fontWeight: '500',
     color: NothingColors.text,
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyText: {
+    color: NothingColors.textSecondary,
+    fontSize: 16,
+    marginTop: 12,
+  },
+  calendarButtonLarge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: NothingColors.card,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
+  },
+  calendarButtonText: {
+    fontWeight: '500',
   },
 });
