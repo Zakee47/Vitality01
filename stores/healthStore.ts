@@ -245,9 +245,14 @@ export const useHealthStore = () => {
     getWorkoutsForWeek: (endDate: Date) => {
       const startDate = new Date(endDate);
       startDate.setDate(startDate.getDate() - 6);
+      startDate.setHours(0, 0, 0, 0);
+      
+      const endOfDay = new Date(endDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      
       return globalWorkouts.filter(w => {
         const workoutDate = new Date(w.timestamp);
-        return workoutDate >= startDate && workoutDate <= endDate;
+        return workoutDate >= startDate && workoutDate <= endOfDay;
       });
     },
     

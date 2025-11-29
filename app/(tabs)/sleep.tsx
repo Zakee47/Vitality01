@@ -112,24 +112,33 @@ export default function SleepScreen() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [showCalendar, setShowCalendar] = useState(false);
   
+  const [selectedDayIndex, setSelectedDayIndex] = useState(6);
+  
   const weekData = useMemo(() => {
-    const days: SleepData[] = [];
+    const days: (SleepData | null)[] = [];
     const endDate = new Date(selectedDate);
     
     for (let i = 6; i >= 0; i--) {
       const date = new Date(endDate);
       date.setDate(date.getDate() - i);
       const data = getSleepDataForDate(date);
-      if (data) {
-        days.push(data);
-      }
+      days.push(data || null);
     }
     return days;
   }, [selectedDate, sleepData]);
-
-  const [selectedDayIndex, setSelectedDayIndex] = useState(weekData.length - 1);
   
-  const selectedData = weekData[selectedDayIndex] || weekData[weekData.length - 1];
+  const selectedData = weekData[selectedDayIndex];
+  
+  const getWeekDates = useMemo(() => {
+    const dates: Date[] = [];
+    const endDate = new Date(selectedDate);
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(endDate);
+      date.setDate(date.getDate() - i);
+      dates.push(date);
+    }
+    return dates;
+  }, [selectedDate]);
   
   const getDayOfWeek = (date: Date) => {
     return new Date(date).getDay();
@@ -181,6 +190,10 @@ export default function SleepScreen() {
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
     setSelectedDayIndex(6);
+  };
+  
+  const handleDayPress = (index: number) => {
+    setSelectedDayIndex(index);
   };
 
   const horizontalPadding = responsive.spacing.lg;
@@ -237,9 +250,10 @@ export default function SleepScreen() {
         </View>
 
         <View style={[styles.daySelector, { paddingHorizontal: horizontalPadding }]}>
-          {weekData.map((data, index) => {
-            const dayIndex = getDayOfWeek(data.date);
+          {getWeekDates.map((date, index) => {
+            const dayIndex = getDayOfWeek(date);
             const isSelected = index === selectedDayIndex;
+            const hasData = weekData[index] !== null;
             
             return (
               <TouchableOpacity
@@ -248,18 +262,21 @@ export default function SleepScreen() {
                   styles.dayButton,
                   { width: dayButtonSize, height: dayButtonSize, borderRadius: dayButtonSize / 2 },
                   isSelected && styles.dayButtonSelected,
+                  !hasData && styles.dayButtonNoData,
                 ]}
-                onPress={() => setSelectedDayIndex(index)}
+                onPress={() => handleDayPress(index)}
                 hitSlop={responsive.hitSlop}
               >
                 <Text style={[
                   styles.dayText,
                   { fontSize: responsive.fontSize.md },
                   isSelected && styles.dayTextSelected,
+                  !hasData && styles.dayTextNoData,
                 ]}>
                   {DAYS[dayIndex]}
                 </Text>
                 {isSelected && <View style={styles.dayIndicator} />}
+                {hasData && !isSelected && <View style={styles.dataIndicator} />}
               </TouchableOpacity>
             );
           })}
@@ -455,6 +472,9 @@ const styles = StyleSheet.create({
     backgroundColor: NothingColors.cardSecondary,
     borderColor: HealthColors.sleep,
   },
+  dayButtonNoData: {
+    opacity: 0.5,
+  },
   dayText: {
     fontWeight: '500',
     color: NothingColors.textSecondary,
@@ -462,9 +482,20 @@ const styles = StyleSheet.create({
   dayTextSelected: {
     color: NothingColors.text,
   },
+  dayTextNoData: {
+    color: NothingColors.textMuted,
+  },
   dayIndicator: {
     position: 'absolute',
     bottom: -8,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: HealthColors.sleep,
+  },
+  dataIndicator: {
+    position: 'absolute',
+    bottom: 4,
     width: 4,
     height: 4,
     borderRadius: 2,

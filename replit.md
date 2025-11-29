@@ -61,9 +61,14 @@ NothingColors = {
 ## Features
 1. **Onboarding Flow**: Personalized setup with name, health goals, and focus areas
 2. **Home Dashboard**: Overview of health metrics (strain, recovery, sleep, stress, vitals)
-3. **Sleep Monitor**: Day-by-day sleep tracking with sleep stages chart, quality score, bed/wake times, regularity, snore detection, and vitals during sleep
-4. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity
+3. **Sleep Monitor**: Day-by-day sleep tracking with sleep stages chart, quality score, bed/wake times, regularity, snore detection, and vitals during sleep. Includes calendar navigation for viewing historical data up to 30 days back.
+4. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity. Includes calendar navigation for viewing historical workout data with daily and weekly summaries.
 5. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini for personalized health advice
+
+## Historical Data
+- **30 days of mock sleep data**: Realistic variations in sleep duration (5-8.5 hours), quality scores (40-90%), bed/wake times, sleep stages, heart rate vitals
+- **30 days of mock workout data**: Varied workout types (Running, Strength, Yoga, Cycling, Swimming, HIIT, etc.), random 0-2 workouts per day, realistic duration and calorie calculations
+- **Calendar Navigation**: Both Sleep and Fitness screens have calendar icon buttons that open a date picker modal for browsing historical data. Dates with recorded data are marked with dots.
 
 ## Mobile Optimization & Responsive Design
 - App is constrained to 430px max width on web to simulate mobile viewport
