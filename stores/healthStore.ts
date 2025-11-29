@@ -315,10 +315,140 @@ export const useHealthStore = () => {
 };
 
 export const getHealthContext = () => {
+  const now = new Date();
+  
+  const last7Days = globalSleepData.filter(s => {
+    const sleepDate = new Date(s.date);
+    const daysDiff = (now.getTime() - sleepDate.getTime()) / (1000 * 60 * 60 * 24);
+    return daysDiff <= 7;
+  });
+  
+  const last30Days = globalSleepData.filter(s => {
+    const sleepDate = new Date(s.date);
+    const daysDiff = (now.getTime() - sleepDate.getTime()) / (1000 * 60 * 60 * 24);
+    return daysDiff <= 30;
+  });
+  
+  const avgSleepDuration7d = last7Days.length > 0 
+    ? last7Days.reduce((acc, s) => acc + s.totalSleep, 0) / last7Days.length 
+    : 0;
+  const avgSleepQuality7d = last7Days.length > 0 
+    ? last7Days.reduce((acc, s) => acc + s.sleepQuality, 0) / last7Days.length 
+    : 0;
+  const avgSleepDuration30d = last30Days.length > 0 
+    ? last30Days.reduce((acc, s) => acc + s.totalSleep, 0) / last30Days.length 
+    : 0;
+  const avgSleepQuality30d = last30Days.length > 0 
+    ? last30Days.reduce((acc, s) => acc + s.sleepQuality, 0) / last30Days.length 
+    : 0;
+  
+  const bestSleepNight = last30Days.reduce((best, s) => 
+    s.sleepQuality > (best?.sleepQuality || 0) ? s : best, last30Days[0]);
+  const worstSleepNight = last30Days.reduce((worst, s) => 
+    s.sleepQuality < (worst?.sleepQuality || 100) ? s : worst, last30Days[0]);
+  
+  const getStageMinutes = (sleepData: SleepData, stageType: 'deep' | 'rem' | 'light' | 'awake'): number => {
+    return sleepData.stages.filter(s => s.stage === stageType).length * 30;
+  };
+  
+  const avgDeepSleep = last7Days.length > 0
+    ? last7Days.reduce((acc, s) => acc + getStageMinutes(s, 'deep'), 0) / last7Days.length
+    : 0;
+  const avgRemSleep = last7Days.length > 0
+    ? last7Days.reduce((acc, s) => acc + getStageMinutes(s, 'rem'), 0) / last7Days.length
+    : 0;
+  
+  const workouts7d = globalWorkouts.filter(w => {
+    const wDate = new Date(w.timestamp);
+    const daysDiff = (now.getTime() - wDate.getTime()) / (1000 * 60 * 60 * 24);
+    return daysDiff <= 7;
+  });
+  
+  const workouts30d = globalWorkouts.filter(w => {
+    const wDate = new Date(w.timestamp);
+    const daysDiff = (now.getTime() - wDate.getTime()) / (1000 * 60 * 60 * 24);
+    return daysDiff <= 30;
+  });
+  
+  const totalMinutes7d = workouts7d.reduce((acc, w) => acc + w.duration, 0);
+  const totalCalories7d = workouts7d.reduce((acc, w) => acc + w.calories, 0);
+  const totalMinutes30d = workouts30d.reduce((acc, w) => acc + w.duration, 0);
+  const totalCalories30d = workouts30d.reduce((acc, w) => acc + w.calories, 0);
+  
+  const workoutTypes: Record<string, number> = {};
+  workouts30d.forEach(w => {
+    workoutTypes[w.type] = (workoutTypes[w.type] || 0) + 1;
+  });
+  const topWorkoutTypes = Object.entries(workoutTypes)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([type, count]) => `${type} (${count}x)`);
+  
+  const workoutDays = new Set(workouts7d.map(w => 
+    new Date(w.timestamp).toDateString()
+  )).size;
+  const restDays7d = 7 - workoutDays;
+  
+  const avgWorkoutDuration = workouts30d.length > 0
+    ? totalMinutes30d / workouts30d.length
+    : 0;
+  
+  const sleepTrend = avgSleepQuality7d > avgSleepQuality30d ? 'improving' : 
+    avgSleepQuality7d < avgSleepQuality30d - 5 ? 'declining' : 'stable';
+  
+  const workoutsPerWeek = (workouts30d.length / 4.3).toFixed(1);
+  
   return {
     name: globalProfile.name,
     goals: globalProfile.goals,
     metrics: globalMetrics,
-    recentWorkouts: globalWorkouts.slice(-5),
+    sleepSummary: {
+      last7Days: {
+        avgDuration: avgSleepDuration7d.toFixed(1),
+        avgQuality: Math.round(avgSleepQuality7d),
+        avgDeepSleep: Math.round(avgDeepSleep),
+        avgRemSleep: Math.round(avgRemSleep),
+        nightsTracked: last7Days.length,
+      },
+      last30Days: {
+        avgDuration: avgSleepDuration30d.toFixed(1),
+        avgQuality: Math.round(avgSleepQuality30d),
+        nightsTracked: last30Days.length,
+        bestNight: bestSleepNight ? {
+          date: new Date(bestSleepNight.date).toLocaleDateString(),
+          quality: bestSleepNight.sleepQuality,
+          duration: bestSleepNight.totalSleep,
+        } : null,
+        worstNight: worstSleepNight ? {
+          date: new Date(worstSleepNight.date).toLocaleDateString(),
+          quality: worstSleepNight.sleepQuality,
+          duration: worstSleepNight.totalSleep,
+        } : null,
+      },
+      trend: sleepTrend,
+    },
+    fitnessSummary: {
+      last7Days: {
+        workouts: workouts7d.length,
+        totalMinutes: totalMinutes7d,
+        totalCalories: totalCalories7d,
+        activeDays: workoutDays,
+        restDays: restDays7d,
+      },
+      last30Days: {
+        workouts: workouts30d.length,
+        totalMinutes: totalMinutes30d,
+        totalCalories: totalCalories30d,
+        avgWorkoutsPerWeek: workoutsPerWeek,
+        avgWorkoutDuration: Math.round(avgWorkoutDuration),
+        topWorkoutTypes: topWorkoutTypes,
+      },
+    },
+    recentWorkouts: globalWorkouts.slice(-5).map(w => ({
+      type: w.type,
+      duration: w.duration,
+      calories: w.calories,
+      date: new Date(w.timestamp).toLocaleDateString(),
+    })),
   };
 };

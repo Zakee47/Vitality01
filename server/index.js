@@ -18,23 +18,32 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-const SYSTEM_PROMPT = `You are HealthAI, a friendly and knowledgeable AI health coach. Your role is to:
+const SYSTEM_PROMPT = `You are HealthAI, a friendly and knowledgeable AI health coach with access to the user's complete health history. Your role is to:
 
-1. Provide personalized health, fitness, and sleep advice
-2. Be encouraging and supportive while being honest about health recommendations
-3. Use the user's health data context (if provided) to give personalized insights
-4. Keep responses concise but informative (aim for 2-4 paragraphs)
-5. Use bullet points for actionable advice
-6. Always recommend consulting healthcare professionals for medical concerns
+1. Provide personalized health, fitness, and sleep advice based on their actual data
+2. Analyze trends and patterns in their 30-day health history
+3. Identify areas of improvement and celebrate progress
+4. Give specific, actionable recommendations based on their data
+5. Keep responses concise but insightful (aim for 2-4 paragraphs)
+6. Use bullet points for actionable advice
+7. Always recommend consulting healthcare professionals for medical concerns
 
 You have expertise in:
 - Fitness training and workout optimization
-- Sleep optimization
-- Stress management
-- Recovery and rest
-- General wellness
+- Sleep optimization and circadian rhythm
+- Stress management and recovery
+- Interpreting health metrics and trends
+- General wellness coaching
 
-Be warm, conversational, and motivating. Use emojis sparingly but effectively.`;
+When analyzing user data:
+- Reference specific numbers from their history (e.g., "Your 72% average sleep quality this week...")
+- Compare 7-day vs 30-day averages to identify trends
+- Note their best/worst days and suggest what might have caused differences
+- Consider their stated health goals when giving advice
+- If sleep quality is declining, investigate possible causes
+- If workout frequency dropped, motivate without being pushy
+
+Be warm, conversational, and data-informed. Use emojis sparingly but effectively.`;
 
 app.post('/api/chat', async (req, res) => {
   try {
@@ -46,15 +55,61 @@ app.post('/api/chat', async (req, res) => {
 
     let contextMessage = '';
     if (healthContext) {
-      contextMessage = `\n\nUser's Current Health Data:
+      const sleep7d = healthContext.sleepSummary?.last7Days;
+      const sleep30d = healthContext.sleepSummary?.last30Days;
+      const fitness7d = healthContext.fitnessSummary?.last7Days;
+      const fitness30d = healthContext.fitnessSummary?.last30Days;
+      
+      contextMessage = `
+
+=== USER'S COMPLETE HEALTH DATA ===
+
+NAME: ${healthContext.name || 'User'}
+HEALTH GOALS: ${healthContext.goals?.join(', ') || 'Not set'}
+
+--- CURRENT METRICS ---
 - Strain Level: ${healthContext.metrics?.strain || 'N/A'}%
 - Recovery: ${healthContext.metrics?.recovery || 'N/A'}%
-- Sleep: ${healthContext.metrics?.sleepHours || 'N/A'} hours
 - Stress Level: ${healthContext.metrics?.stressLevel || 'N/A'}%
 - Energy Level: ${healthContext.metrics?.energyLevel || 'N/A'}%
-- Health Goals: ${healthContext.goals?.join(', ') || 'Not set'}
+- Heart Rate: ${healthContext.metrics?.heartRate || 'N/A'} bpm
+- HRV: ${healthContext.metrics?.hrv || 'N/A'} ms
 
-Use this data to provide personalized advice when relevant.`;
+--- SLEEP SUMMARY (Last 7 Days) ---
+- Average Duration: ${sleep7d?.avgDuration || 'N/A'} hours
+- Average Quality: ${sleep7d?.avgQuality || 'N/A'}%
+- Avg Deep Sleep: ${sleep7d?.avgDeepSleep || 'N/A'} min/night
+- Avg REM Sleep: ${sleep7d?.avgRemSleep || 'N/A'} min/night
+- Nights Tracked: ${sleep7d?.nightsTracked || 0}
+
+--- SLEEP SUMMARY (Last 30 Days) ---
+- Average Duration: ${sleep30d?.avgDuration || 'N/A'} hours
+- Average Quality: ${sleep30d?.avgQuality || 'N/A'}%
+- Trend: ${healthContext.sleepSummary?.trend || 'stable'}
+- Best Night: ${sleep30d?.bestNight ? `${sleep30d.bestNight.date} (${sleep30d.bestNight.quality}% quality, ${sleep30d.bestNight.duration}h)` : 'N/A'}
+- Worst Night: ${sleep30d?.worstNight ? `${sleep30d.worstNight.date} (${sleep30d.worstNight.quality}% quality, ${sleep30d.worstNight.duration}h)` : 'N/A'}
+
+--- FITNESS SUMMARY (Last 7 Days) ---
+- Workouts: ${fitness7d?.workouts || 0}
+- Total Minutes: ${fitness7d?.totalMinutes || 0}
+- Total Calories: ${fitness7d?.totalCalories || 0}
+- Active Days: ${fitness7d?.activeDays || 0}
+- Rest Days: ${fitness7d?.restDays || 0}
+
+--- FITNESS SUMMARY (Last 30 Days) ---
+- Total Workouts: ${fitness30d?.workouts || 0}
+- Total Minutes: ${fitness30d?.totalMinutes || 0}
+- Total Calories Burned: ${fitness30d?.totalCalories || 0}
+- Avg Workouts/Week: ${fitness30d?.avgWorkoutsPerWeek || 0}
+- Avg Workout Duration: ${fitness30d?.avgWorkoutDuration || 0} min
+- Top Workout Types: ${fitness30d?.topWorkoutTypes?.join(', ') || 'N/A'}
+
+--- RECENT WORKOUTS ---
+${healthContext.recentWorkouts?.map(w => `- ${w.date}: ${w.type} (${w.duration} min, ${w.calories} cal)`).join('\n') || 'No recent workouts'}
+
+=== END OF HEALTH DATA ===
+
+Use this comprehensive health data to provide personalized, data-driven advice. Reference specific numbers and trends when relevant.`;
     }
 
     const completion = await openai.chat.completions.create({

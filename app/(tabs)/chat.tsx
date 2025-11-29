@@ -114,10 +114,10 @@ export default function ChatScreen() {
   };
 
   const suggestedQuestions = [
-    "How do I improve my VO2 Max?",
-    "What should I eat for recovery?",
-    "How can I sleep better?",
-    "Tips to reduce stress",
+    "How is my sleep quality trending?",
+    "Am I getting enough deep sleep?",
+    "How can I improve my workout routine?",
+    "Analyze my health data this week",
   ];
 
   return (
