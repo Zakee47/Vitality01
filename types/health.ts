@@ -45,3 +45,24 @@ export interface ChatSession {
   messages: ChatMessage[];
   createdAt: Date;
 }
+
+export interface SleepStage {
+  time: string;
+  stage: 'awake' | 'light' | 'deep' | 'rem';
+}
+
+export interface SleepData {
+  date: Date;
+  totalSleep: number;
+  timeInBed: number;
+  sleepQuality: number;
+  bedTime: string;
+  wakeTime: string;
+  asleepAfter: number;
+  regularity: number;
+  snoreTime: number;
+  wakeUpMood: 'great' | 'ok' | 'bad';
+  stages: SleepStage[];
+  heartRateAvg: number;
+  heartRateMin: number;
+}

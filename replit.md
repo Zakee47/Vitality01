@@ -29,6 +29,7 @@ NothingColors = {
 ├── app/                    # Expo Router screens
 │   ├── (tabs)/            # Main tab navigation
 │   │   ├── index.tsx      # Home dashboard
+│   │   ├── sleep.tsx      # Sleep monitor with stages chart
 │   │   ├── fitness.tsx    # Workout tracking
 │   │   └── chat.tsx       # AI health coach (OpenAI powered)
 │   ├── onboarding/        # Onboarding flow
@@ -60,8 +61,9 @@ NothingColors = {
 ## Features
 1. **Onboarding Flow**: Personalized setup with name, health goals, and focus areas
 2. **Home Dashboard**: Overview of health metrics (strain, recovery, sleep, stress, vitals)
-3. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity
-4. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini for personalized health advice
+3. **Sleep Monitor**: Day-by-day sleep tracking with sleep stages chart, quality score, bed/wake times, regularity, snore detection, and vitals during sleep
+4. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity
+5. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini for personalized health advice
 
 ## Mobile Optimization
 - App is constrained to 430px max width on web to simulate mobile viewport
@@ -104,9 +106,10 @@ The app uses `--tunnel` mode via ngrok, which creates a public URL for mobile de
 - expo-haptics: Haptic feedback
 
 ## Recent Updates
+- Added Sleep Monitor page with day selector, sleep stages chart, quality metrics, and vitals during sleep
 - Enabled tunnel mode for mobile device connectivity via QR code scanning
 - Complete UI redesign to Nothing Phone aesthetic (dark theme, red accents, minimal design)
 - Removed nutrition tracking feature and all related components
 - App now focuses on fitness, sleep, and stress management
-- Simplified to 3 tabs: Home, Fitness, AI Coach
+- Now 4 tabs: Home, Sleep, Fitness, AI Coach
 - Updated all components and screens with new color palette

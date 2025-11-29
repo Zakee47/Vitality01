@@ -45,6 +45,17 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="sleep"
+        options={{
+          title: 'Sleep',
+          tabBarIcon: ({ color, focused }) => (
+            <View style={styles.iconContainer}>
+              <Ionicons name={focused ? 'moon' : 'moon-outline'} size={22} color={focused ? NothingColors.accent : color} />
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="fitness"
         options={{
           title: 'Fitness',
