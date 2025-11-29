@@ -46,38 +46,119 @@ function getFallbackResponse(message: string): string {
   return fallbackResponses['default'];
 }
 
-function generateFollowUpQuestions(lastMessage: string): string[] {
-  const lowerMessage = lastMessage.toLowerCase();
+function generateFollowUpQuestions(chatHistory: any[]): string[] {
+  // Extract all previous messages to understand what's been discussed
+  const allText = chatHistory.map(msg => msg.content.toLowerCase()).join(' ');
   
-  if (lowerMessage.includes('sleep')) {
-    return [
-      "What's affecting my sleep quality?",
-      "How can I get more deep sleep?"
-    ];
-  }
-  if (lowerMessage.includes('workout') || lowerMessage.includes('exercise') || lowerMessage.includes('fitness')) {
-    return [
-      "Am I exercising enough?",
-      "What should I focus on next week?"
-    ];
-  }
-  if (lowerMessage.includes('stress') || lowerMessage.includes('energy')) {
-    return [
-      "How can I reduce my stress?",
-      "What's draining my energy?"
-    ];
-  }
-  if (lowerMessage.includes('heart') || lowerMessage.includes('hrv') || lowerMessage.includes('vitals')) {
-    return [
-      "Is my heart health improving?",
-      "What can I do to improve my vitals?"
-    ];
-  }
+  // Count conversation depth
+  const conversationDepth = chatHistory.length;
   
-  return [
-    "Tell me more about my trends",
-    "What's my biggest health priority?"
+  // Determine primary topics discussed
+  const hasSleep = allText.includes('sleep') || allText.includes('rest') || allText.includes('deep sleep') || allText.includes('rem');
+  const hasWorkout = allText.includes('workout') || allText.includes('exercise') || allText.includes('fitness') || allText.includes('training');
+  const hasStress = allText.includes('stress') || allText.includes('anxiety') || allText.includes('relaxation');
+  const hasEnergy = allText.includes('energy') || allText.includes('fatigue') || allText.includes('tired');
+  const hasHeart = allText.includes('heart') || allText.includes('hrv') || allText.includes('heart rate') || allText.includes('vitals');
+  const hasRecovery = allText.includes('recovery') || allText.includes('strain') || allText.includes('rest day');
+  const hasNutrition = allText.includes('nutrition') || allText.includes('diet') || allText.includes('calories');
+  
+  // Create a pool of contextual questions
+  const sleepQuestions = [
+    "What's affecting my sleep quality?",
+    "How can I get more deep sleep?",
+    "Why is my REM sleep declining?",
+    "What's the best time for me to sleep?",
+    "How can I maintain consistent sleep?",
+    "Should I take any supplements for sleep?",
+    "What patterns do I see in my worst sleep nights?"
   ];
+  
+  const workoutQuestions = [
+    "Am I exercising enough?",
+    "What should I focus on next week?",
+    "Which workout types suit me best?",
+    "How should I structure my training week?",
+    "What's my optimal workout duration?",
+    "Should I increase workout intensity?",
+    "How can I prevent workout burnout?"
+  ];
+  
+  const stressQuestions = [
+    "How can I reduce my stress?",
+    "What activities lower my stress levels?",
+    "When during the day is my stress highest?",
+    "How does stress impact my sleep?",
+    "What are my biggest stress triggers?",
+    "Should I try meditation or breathing exercises?",
+    "How can I manage stress with my schedule?"
+  ];
+  
+  const recoveryQuestions = [
+    "How's my overall recovery looking?",
+    "Should I increase my rest days?",
+    "What's the relationship between my workouts and recovery?",
+    "How can I improve my strain-to-recovery ratio?",
+    "What recovery activities do you recommend?",
+    "Am I pushing too hard?",
+    "How does sleep impact my recovery?"
+  ];
+  
+  const heartQuestions = [
+    "Is my heart health improving?",
+    "What can I do to improve my vitals?",
+    "Why is my resting heart rate changing?",
+    "What does my HRV tell me about my fitness?",
+    "Should I be concerned about my heart rate variability?",
+    "How can I optimize my cardiovascular health?",
+    "What's a healthy resting heart rate for me?"
+  ];
+  
+  const generalQuestions = [
+    "What's my biggest health priority?",
+    "Which metric should I focus on?",
+    "Tell me more about my trends",
+    "What am I doing well with my health?",
+    "Where should I prioritize improvements?",
+    "How do my metrics compare to healthy ranges?",
+    "What changes would have the most impact?"
+  ];
+  
+  // Select questions based on conversation depth and topics
+  const selectedQuestions = new Set<string>();
+  
+  // Early conversations: general and broad topics
+  if (conversationDepth <= 4) {
+    if (hasSleep) selectedQuestions.add(sleepQuestions[Math.floor(Math.random() * 3)]);
+    if (hasWorkout) selectedQuestions.add(workoutQuestions[Math.floor(Math.random() * 3)]);
+    if (!selectedQuestions.size) selectedQuestions.add(generalQuestions[Math.floor(Math.random() * 3)]);
+  }
+  
+  // Mid conversations: deeper topic exploration
+  if (conversationDepth > 4 && conversationDepth <= 10) {
+    if (hasSleep) selectedQuestions.add(sleepQuestions[2 + Math.floor(Math.random() * 3)]);
+    if (hasWorkout) selectedQuestions.add(workoutQuestions[2 + Math.floor(Math.random() * 3)]);
+    if (hasStress) selectedQuestions.add(stressQuestions[Math.floor(Math.random() * 3)]);
+    if (hasEnergy) selectedQuestions.add(generalQuestions[Math.floor(Math.random() * 2)]);
+    if (!selectedQuestions.size) selectedQuestions.add(generalQuestions[3 + Math.floor(Math.random() * 3)]);
+  }
+  
+  // Deep conversations: advanced insights
+  if (conversationDepth > 10) {
+    if (hasSleep) selectedQuestions.add(sleepQuestions[4 + Math.floor(Math.random() * 3)]);
+    if (hasWorkout) selectedQuestions.add(workoutQuestions[4 + Math.floor(Math.random() * 3)]);
+    if (hasRecovery) selectedQuestions.add(recoveryQuestions[Math.floor(Math.random() * recoveryQuestions.length)]);
+    if (hasHeart) selectedQuestions.add(heartQuestions[Math.floor(Math.random() * heartQuestions.length)]);
+    if (hasStress) selectedQuestions.add(stressQuestions[3 + Math.floor(Math.random() * 4)]);
+    if (!selectedQuestions.size) selectedQuestions.add(generalQuestions[5 + Math.floor(Math.random() * 2)]);
+  }
+  
+  // Ensure we have at least 2 questions
+  while (selectedQuestions.size < 2) {
+    const allQuestions = [...sleepQuestions, ...workoutQuestions, ...stressQuestions, ...generalQuestions, ...recoveryQuestions, ...heartQuestions];
+    selectedQuestions.add(allQuestions[Math.floor(Math.random() * allQuestions.length)]);
+  }
+  
+  return Array.from(selectedQuestions).slice(0, 2);
 }
 
 export default function ChatScreen() {
@@ -324,7 +405,7 @@ export default function ChatScreen() {
 
           {currentChat.length > 0 && !isLoading && (
             <View style={styles.followUpContainer}>
-              {generateFollowUpQuestions(currentChat[currentChat.length - 1].content).map((question, index) => (
+              {generateFollowUpQuestions(currentChat).map((question, index) => (
                 <TouchableOpacity
                   key={index}
                   style={styles.followUpButton}
