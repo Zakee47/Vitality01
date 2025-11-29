@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, G } from 'react-native-svg';
 
 interface NutritionRingProps {
   score: number;
@@ -14,6 +14,8 @@ export function NutritionRing({ score, size = 200, showPlate = true }: Nutrition
   const circumference = radius * 2 * Math.PI;
   const percentage = Math.min(score, 100);
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
+  const svgSize = size - 40;
+  const center = svgSize / 2;
 
   const getScoreLabel = (score: number) => {
     if (score >= 80) return 'optimal';
@@ -38,29 +40,29 @@ export function NutritionRing({ score, size = 200, showPlate = true }: Nutrition
         </>
       )}
       <View style={styles.plateOuter}>
-        <Svg width={size - 40} height={size - 40} style={styles.svg}>
+        <Svg width={svgSize} height={svgSize} style={styles.svg}>
           <Circle
-            cx={(size - 40) / 2}
-            cy={(size - 40) / 2}
+            cx={center}
+            cy={center}
             r={radius}
             stroke="#E5E7EB"
             strokeWidth={strokeWidth}
             fill="transparent"
             strokeDasharray="4 4"
           />
-          <Circle
-            cx={(size - 40) / 2}
-            cy={(size - 40) / 2}
-            r={radius}
-            stroke={getScoreColor(score)}
-            strokeWidth={strokeWidth}
-            fill="transparent"
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
-            strokeLinecap="round"
-            rotation="-90"
-            origin={`${(size - 40) / 2}, ${(size - 40) / 2}`}
-          />
+          <G transform={`rotate(-90 ${center} ${center})`}>
+            <Circle
+              cx={center}
+              cy={center}
+              r={radius}
+              stroke={getScoreColor(score)}
+              strokeWidth={strokeWidth}
+              fill="transparent"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              strokeLinecap="round"
+            />
+          </G>
         </Svg>
         <View style={styles.scoreContainer}>
           <Text style={styles.scoreValue}>{score}</Text>
