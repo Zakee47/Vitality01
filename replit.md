@@ -69,6 +69,7 @@ NothingColors = {
 - **30 days of mock sleep data**: Realistic variations in sleep duration (5-8.5 hours), quality scores (40-90%), bed/wake times, sleep stages, heart rate vitals
 - **30 days of mock workout data**: Varied workout types (Running, Strength, Yoga, Cycling, Swimming, HIIT, etc.), random 0-2 workouts per day, realistic duration and calorie calculations
 - **Calendar Navigation**: Both Sleep and Fitness screens have calendar icon buttons that open a date picker modal for browsing historical data. Dates with recorded data are marked with dots.
+- **Week-based Day Selector**: Shows 7 days relative to selected date with visual indicators for days with data. Selecting a day from the calendar updates both the week view and selected day.
 
 ## Mobile Optimization & Responsive Design
 - App is constrained to 430px max width on web to simulate mobile viewport
