@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web --port 5000",
-    "dev": "expo start --web --port 5000",
+    "dev": "node server/index.js & expo start --web --port 5000",
+    "api": "node server/index.js",
     "test": "jest --watchAll",
     "lint": "expo lint"
   },
@@ -35,6 +36,7 @@
     "expo-symbols": "~1.0.7",
     "expo-system-ui": "~6.0.7",
     "expo-web-browser": "~15.0.7",
+    "express": "^5.1.0",
     "openai": "^6.9.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
