@@ -182,59 +182,75 @@ export default function HomeScreen() {
         <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
           <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>HEALTH MONITOR</Text>
           <View style={[styles.vitalsGrid, { gap: responsive.spacing.sm }]}>
-            <MetricCard
-              title="RR"
-              value={metrics.respiratoryRate}
-              unit="rpm"
-              status="normal"
-              icon="pulse-outline"
-              color={HealthColors.heart}
-              compact
-            />
-            <MetricCard
-              title="RHR"
-              value={metrics.heartRate}
-              unit="bpm"
-              status="lower"
-              icon="heart-outline"
-              color={HealthColors.heart}
-              compact
-            />
-            <MetricCard
-              title="HRV"
-              value={metrics.hrv}
-              unit="ms"
-              status="normal"
-              icon="analytics-outline"
-              color={HealthColors.info}
-              compact
-            />
-            <MetricCard
-              title="SpO2"
-              value={metrics.spo2}
-              unit="%"
-              status="normal"
-              icon="water-outline"
-              color={HealthColors.water}
-              compact
-            />
-            <MetricCard
-              title="Temp"
-              value={metrics.temperature}
-              unit="°C"
-              status="normal"
-              icon="thermometer-outline"
-              color={HealthColors.warning}
-              compact
-            />
-            <MetricCard
-              title="Sleep"
-              value={`${Math.floor(metrics.sleepHours)}h ${Math.round((metrics.sleepHours % 1) * 60)}m`}
-              status="lower"
-              icon="moon-outline"
-              color={HealthColors.sleep}
-              compact
-            />
+            <View style={styles.vitalsRow}>
+              <View style={styles.vitalsCol}>
+                <MetricCard
+                  title="RR"
+                  value={metrics.respiratoryRate}
+                  unit="rpm"
+                  status="normal"
+                  icon="pulse-outline"
+                  color={HealthColors.heart}
+                  compact
+                />
+              </View>
+              <View style={styles.vitalsCol}>
+                <MetricCard
+                  title="RHR"
+                  value={metrics.heartRate}
+                  unit="bpm"
+                  status="lower"
+                  icon="heart-outline"
+                  color={HealthColors.heart}
+                  compact
+                />
+              </View>
+              <View style={styles.vitalsCol}>
+                <MetricCard
+                  title="HRV"
+                  value={metrics.hrv}
+                  unit="ms"
+                  status="normal"
+                  icon="analytics-outline"
+                  color={HealthColors.info}
+                  compact
+                />
+              </View>
+            </View>
+            <View style={styles.vitalsRow}>
+              <View style={styles.vitalsCol}>
+                <MetricCard
+                  title="SpO2"
+                  value={metrics.spo2}
+                  unit="%"
+                  status="normal"
+                  icon="water-outline"
+                  color={HealthColors.water}
+                  compact
+                />
+              </View>
+              <View style={styles.vitalsCol}>
+                <MetricCard
+                  title="Temp"
+                  value={metrics.temperature}
+                  unit="°C"
+                  status="normal"
+                  icon="thermometer-outline"
+                  color={HealthColors.warning}
+                  compact
+                />
+              </View>
+              <View style={styles.vitalsCol}>
+                <MetricCard
+                  title="Sleep"
+                  value={`${Math.floor(metrics.sleepHours)}h ${Math.round((metrics.sleepHours % 1) * 60)}m`}
+                  status="lower"
+                  icon="moon-outline"
+                  color={HealthColors.sleep}
+                  compact
+                />
+              </View>
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -481,7 +497,14 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
   },
   vitalsGrid: {
+    flexDirection: 'column',
+    gap: 12,
+  },
+  vitalsRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    gap: 12,
+  },
+  vitalsCol: {
+    flex: 1,
   },
 });
