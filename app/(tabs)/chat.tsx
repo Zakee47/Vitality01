@@ -3,7 +3,110 @@ import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, Tex
 import { Ionicons } from '@expo/vector-icons';
 import { ChatBubble } from '@/components/health';
 import { useHealthStore, getHealthContext } from '@/stores/healthStore';
-import { ChatMessage } from '@/types/health';
+
+const healthResponses: Record<string, string> = {
+  'vo2': `To improve your VO2 Max, the key is consistent cardio training that challenges your cardiovascular system. Here's how you can focus your efforts:
+
+- **High-Intensity Interval Training (HIIT)**: Short bursts of maximum effort followed by brief recovery periods. Think sprints or tough intervals on a bike.
+
+- **Tempo Runs/Threshold Training**: Sustained efforts at a challenging but manageable pace, often for 20-40 minutes.
+
+- **Long Steady-State Cardio**: Regular runs, cycles, or swims at a moderate intensity for 45+ minutes help build your aerobic base.
+
+Aim for 3-4 cardio sessions per week, mixing these approaches for best results!`,
+
+  'sleep': `Better sleep is foundational for recovery and performance. Here are science-backed tips:
+
+- **Consistent Schedule**: Go to bed and wake up at the same time daily, even on weekends.
+
+- **Wind-Down Routine**: Start relaxing 1-2 hours before bed. Dim lights, avoid screens, try reading or gentle stretching.
+
+- **Optimize Environment**: Keep your room cool (65-68°F), dark, and quiet. Consider blackout curtains.
+
+- **Limit Caffeine**: Avoid caffeine 8-10 hours before bedtime.
+
+- **Exercise Timing**: Finish intense workouts at least 3 hours before sleep.
+
+Based on your current sleep of 4.7 hours, aim to gradually increase to 7-8 hours!`,
+
+  'stress': `Managing stress is crucial for overall health and recovery. Try these techniques:
+
+- **Breathing Exercises**: Try 4-7-8 breathing - inhale 4 seconds, hold 7, exhale 8. Do this 3-4 times when stressed.
+
+- **Movement Breaks**: Short walks or stretches every hour can significantly reduce stress hormones.
+
+- **Mindfulness**: Even 5-10 minutes of meditation daily can lower cortisol levels.
+
+- **Nature Time**: Spending time outdoors, even briefly, has proven stress-reducing effects.
+
+- **Sleep Priority**: Good sleep is your best stress buffer. Aim for 7-8 hours.
+
+Your current stress level looks manageable, but these habits will help keep it that way!`,
+
+  'recovery': `Great question about recovery! Here are key strategies:
+
+- **Nutrition Timing**: Eat protein and carbs within 30-60 minutes post-workout for optimal recovery.
+
+- **Hydration**: Aim for at least 8 glasses of water daily, more if you're active.
+
+- **Sleep**: This is when your body truly repairs. Prioritize 7-9 hours of quality sleep.
+
+- **Active Recovery**: Light movement like walking or gentle yoga on rest days promotes blood flow.
+
+- **Rest Days**: Don't skip them! Your muscles grow and strengthen during rest, not during workouts.
+
+Your recovery score of 77% is solid - keep up the good habits!`,
+
+  'nutrition': `For optimal nutrition, focus on these principles:
+
+- **Protein**: Aim for 1.6-2.2g per kg of body weight for muscle maintenance and growth.
+
+- **Whole Foods**: Prioritize vegetables, lean proteins, whole grains, and healthy fats.
+
+- **Meal Timing**: Spread protein intake across the day for better absorption.
+
+- **Hydration**: Water is essential for every metabolic process. Aim for 2-3 liters daily.
+
+- **Pre/Post Workout**: Light carbs before, protein + carbs after exercise.
+
+You're doing well on your calorie goals - keep tracking to stay consistent!`,
+
+  'default': `That's a great question about your health journey! Here's what I'd recommend:
+
+Based on your current metrics, you're doing well overall. Your recovery is at 77% which is solid, and your energy levels are high at 88%.
+
+A few key areas to focus on:
+- **Sleep**: At 4.7 hours, this could use improvement. Aim for 7-8 hours.
+- **Nutrition**: You're on track with your calorie goals. Keep it up!
+- **Activity**: Your strain level shows you're being active. Great job!
+
+Would you like specific advice on any of these areas? Just ask about sleep, nutrition, fitness, or stress management!`
+};
+
+function getHealthResponse(message: string, context: any): string {
+  const lowerMessage = message.toLowerCase();
+  
+  if (lowerMessage.includes('vo2') || lowerMessage.includes('cardio') || lowerMessage.includes('endurance')) {
+    return healthResponses['vo2'];
+  }
+  if (lowerMessage.includes('sleep') || lowerMessage.includes('rest') || lowerMessage.includes('tired')) {
+    return healthResponses['sleep'].replace('4.7 hours', `${context.metrics.sleepHours.toFixed(1)} hours`);
+  }
+  if (lowerMessage.includes('stress') || lowerMessage.includes('anxious') || lowerMessage.includes('relax')) {
+    return healthResponses['stress'];
+  }
+  if (lowerMessage.includes('recover') || lowerMessage.includes('rest day') || lowerMessage.includes('muscle')) {
+    return healthResponses['recovery'].replace('77%', `${context.metrics.recovery}%`);
+  }
+  if (lowerMessage.includes('eat') || lowerMessage.includes('food') || lowerMessage.includes('nutrition') || lowerMessage.includes('diet') || lowerMessage.includes('calorie') || lowerMessage.includes('protein')) {
+    return healthResponses['nutrition'];
+  }
+  
+  return healthResponses['default']
+    .replace('77%', `${context.metrics.recovery}%`)
+    .replace('88%', `${context.metrics.energyLevel}%`)
+    .replace('4.7 hours', `${context.metrics.sleepHours.toFixed(1)} hours`);
+}
 
 export default function ChatScreen() {
   const { currentChat, addChatMessage, clearCurrentChat, chatSessions, profile } = useHealthStore();
@@ -29,54 +132,17 @@ export default function ChatScreen() {
 
     setIsLoading(true);
 
-    try {
+    setTimeout(() => {
       const healthContext = getHealthContext();
-      const systemPrompt = `You are a friendly, knowledgeable health AI assistant named HealthAI. You help users with their health and fitness goals. Be supportive and encouraging.
-
-User's name: ${healthContext.name || 'User'}
-User's health goals: ${healthContext.goals.join(', ') || 'Not specified'}
-
-Current Health Data:
-- Strain: ${healthContext.metrics.strain}%
-- Recovery: ${healthContext.metrics.recovery}%
-- Sleep: ${healthContext.metrics.sleepHours} hours
-- Heart Rate: ${healthContext.metrics.heartRate} bpm
-- HRV: ${healthContext.metrics.hrv} ms
-- Today's Calories: ${healthContext.nutrition.consumed.calories}/${healthContext.nutrition.goals.calories}
-- Today's Protein: ${healthContext.nutrition.consumed.protein}g/${healthContext.nutrition.goals.protein}g
-
-Provide personalized advice based on this data when relevant. Keep responses helpful, concise, and actionable. Use a ${profile.agentTone === 'gentle' ? 'gentle, supportive' : 'direct, clear'} tone.`;
-
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...currentChat.map(m => ({ role: m.role, content: m.content })),
-            { role: 'user', content: userMessage }
-          ]
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to get response');
-      }
-
-      const data = await response.json();
+      const response = getHealthResponse(userMessage, healthContext);
       
       addChatMessage({
         role: 'assistant',
-        content: data.message || "I'm here to help you with your health journey. What would you like to know?",
+        content: response,
       });
-    } catch (error) {
-      addChatMessage({
-        role: 'assistant',
-        content: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment. In the meantime, remember to stay hydrated and keep moving!",
-      });
-    } finally {
+      
       setIsLoading(false);
-    }
+    }, 1000);
   };
 
   const suggestedQuestions = [

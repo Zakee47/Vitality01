@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
 
@@ -8,7 +9,13 @@ export default function CompleteScreen() {
   const router = useRouter();
   const { profile, completeOnboarding } = useHealthStore();
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
+    try {
+      await AsyncStorage.setItem('onboardingComplete', 'true');
+      await AsyncStorage.setItem('userName', profile.name || '');
+    } catch (error) {
+      console.log('Error saving onboarding status');
+    }
     completeOnboarding();
     router.replace('/(tabs)');
   };
