@@ -63,13 +63,29 @@ NothingColors = {
 2. **Home Dashboard**: Overview of health metrics (strain, recovery, sleep, stress, vitals)
 3. **Sleep Monitor**: Day-by-day sleep tracking with sleep stages chart, quality score, bed/wake times, regularity, snore detection, and vitals during sleep. Includes calendar navigation for viewing historical data up to 30 days back.
 4. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity. Includes calendar navigation for viewing historical workout data with daily and weekly summaries.
-5. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini for personalized health advice
+5. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini with full access to user's 30-day health history for personalized, data-driven advice. The AI can analyze sleep trends, workout patterns, and provide specific recommendations based on the user's actual metrics.
 
 ## Historical Data
 - **30 days of mock sleep data**: Realistic variations in sleep duration (5-8.5 hours), quality scores (40-90%), bed/wake times, sleep stages, heart rate vitals
 - **30 days of mock workout data**: Varied workout types (Running, Strength, Yoga, Cycling, Swimming, HIIT, etc.), random 0-2 workouts per day, realistic duration and calorie calculations
 - **Calendar Navigation**: Both Sleep and Fitness screens have calendar icon buttons that open a date picker modal for browsing historical data. Dates with recorded data are marked with dots.
 - **Week-based Day Selector**: Shows 7 days relative to selected date with visual indicators for days with data. Selecting a day from the calendar updates both the week view and selected day.
+
+## AI Health Coach Context
+The AI chat feature includes comprehensive health data context for personalized advice:
+- **Sleep Analysis**: 7-day and 30-day averages for duration, quality, deep sleep, and REM sleep
+- **Sleep Trends**: Identifies if sleep is improving, declining, or stable
+- **Best/Worst Nights**: Highlights exceptional and poor sleep nights for pattern recognition
+- **Fitness Summary**: Workout counts, total minutes, calories burned, rest days
+- **Workout Patterns**: Top workout types, average duration, workouts per week
+- **Recent Activity**: Last 5 workouts with type, duration, and calorie data
+
+The AI can answer questions like:
+- "How is my sleep quality trending?"
+- "Am I getting enough deep sleep?"
+- "What days did I sleep best/worst?"
+- "How can I improve my workout routine?"
+- "Analyze my health data this week"
 
 ## Mobile Optimization & Responsive Design
 - App is constrained to 430px max width on web to simulate mobile viewport
