@@ -1,7 +1,7 @@
 # HealthAI - Personal Health Agent App
 
 ## Overview
-HealthAI is a personal health companion app built with React Native/Expo. It helps users track fitness, nutrition, and sleep while providing an AI-powered health coach for personalized advice.
+HealthAI is a personal health companion app built with React Native/Expo. It helps users track fitness, nutrition, and sleep while providing an AI-powered health coach for personalized advice using OpenAI's GPT-4o-mini model.
 
 ## Project Structure
 ```
@@ -10,7 +10,7 @@ HealthAI is a personal health companion app built with React Native/Expo. It hel
 │   │   ├── index.tsx      # Home dashboard
 │   │   ├── nutrition.tsx  # Food tracking
 │   │   ├── fitness.tsx    # Workout tracking
-│   │   └── chat.tsx       # AI health coach
+│   │   └── chat.tsx       # AI health coach (OpenAI powered)
 │   ├── onboarding/        # Onboarding flow
 │   │   ├── index.tsx      # Welcome screen
 │   │   ├── name.tsx       # Name input
@@ -28,6 +28,8 @@ HealthAI is a personal health companion app built with React Native/Expo. It hel
 │       ├── FoodCard.tsx
 │       ├── ChatBubble.tsx
 │       └── ProgressBar.tsx
+├── server/
+│   └── index.js           # Express API server for OpenAI
 ├── stores/
 │   └── healthStore.ts     # State management
 ├── types/
@@ -41,18 +43,25 @@ HealthAI is a personal health companion app built with React Native/Expo. It hel
 2. **Home Dashboard**: Overview of health metrics (strain, recovery, sleep, stress, vitals)
 3. **Nutrition Tracking**: Log meals, track calories, macros, and water intake
 4. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity
-5. **AI Health Coach**: Chat interface for health advice and personalized recommendations
+5. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini for personalized health advice
 
 ## Running the App
 ```bash
-npm run web
+npm run dev
 ```
-The app runs on port 5000 for web preview.
+This runs both the Express API server (port 3001) and the Expo web app (port 5000).
+
+## Environment Variables
+- `OPENAI_API_KEY`: Required for AI chat functionality (stored as secret)
 
 ## Tech Stack
 - React Native with Expo
 - Expo Router for navigation
+- Express.js for API server
+- OpenAI GPT-4o-mini for AI chat
 - React Native SVG for charts
+- Zustand for state management
+- AsyncStorage for persistence
 - TypeScript for type safety
 
 ## Key Dependencies
@@ -60,3 +69,6 @@ The app runs on port 5000 for web preview.
 - react-native-svg: Charts and progress rings
 - @expo/vector-icons: Icon library
 - react-native-reanimated: Animations
+- openai: OpenAI API client
+- express: API server
+- zustand: State management
