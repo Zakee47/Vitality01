@@ -46,6 +46,40 @@ function getFallbackResponse(message: string): string {
   return fallbackResponses['default'];
 }
 
+function generateFollowUpQuestions(lastMessage: string): string[] {
+  const lowerMessage = lastMessage.toLowerCase();
+  
+  if (lowerMessage.includes('sleep')) {
+    return [
+      "What's affecting my sleep quality?",
+      "How can I get more deep sleep?"
+    ];
+  }
+  if (lowerMessage.includes('workout') || lowerMessage.includes('exercise') || lowerMessage.includes('fitness')) {
+    return [
+      "Am I exercising enough?",
+      "What should I focus on next week?"
+    ];
+  }
+  if (lowerMessage.includes('stress') || lowerMessage.includes('energy')) {
+    return [
+      "How can I reduce my stress?",
+      "What's draining my energy?"
+    ];
+  }
+  if (lowerMessage.includes('heart') || lowerMessage.includes('hrv') || lowerMessage.includes('vitals')) {
+    return [
+      "Is my heart health improving?",
+      "What can I do to improve my vitals?"
+    ];
+  }
+  
+  return [
+    "Tell me more about my trends",
+    "What's my biggest health priority?"
+  ];
+}
+
 export default function ChatScreen() {
   const { currentChat, addChatMessage, clearCurrentChat, chatSessions, profile } = useHealthStore();
   const [message, setMessage] = useState('');
@@ -226,6 +260,21 @@ export default function ChatScreen() {
               </View>
             )}
           </ScrollView>
+
+          {currentChat.length > 0 && !isLoading && (
+            <View style={styles.followUpContainer}>
+              {generateFollowUpQuestions(currentChat[currentChat.length - 1].content).map((question, index) => (
+                <TouchableOpacity
+                  key={index}
+                  style={styles.followUpButton}
+                  onPress={() => setMessage(question)}
+                >
+                  <Text style={styles.followUpText}>{question}</Text>
+                  <Ionicons name="arrow-forward" size={14} color={NothingColors.accent} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -478,5 +527,28 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: NothingColors.cardSecondary,
+  },
+  followUpContainer: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: NothingColors.border,
+  },
+  followUpButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: NothingColors.card,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
+  },
+  followUpText: {
+    fontSize: 13,
+    color: NothingColors.text,
+    flex: 1,
   },
 });
