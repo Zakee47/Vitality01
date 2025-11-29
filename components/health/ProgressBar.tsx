@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { NothingColors } from '@/constants/Colors';
 
 interface ProgressBarProps {
   current: number;
@@ -13,8 +14,8 @@ interface ProgressBarProps {
 export function ProgressBar({
   current,
   total,
-  color = '#8B5CF6',
-  height = 8,
+  color = NothingColors.accent,
+  height = 6,
   showLabel = true,
   label,
 }: ProgressBarProps) {
@@ -56,32 +57,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   label: {
-    fontSize: 14,
-    color: '#6B7280',
+    fontSize: 12,
+    color: NothingColors.textSecondary,
     fontWeight: '500',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   values: {
-    fontSize: 14,
+    fontFamily: 'monospace',
   },
   current: {
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontWeight: '500',
+    color: NothingColors.text,
+    fontSize: 14,
   },
   divider: {
-    color: '#9CA3AF',
+    color: NothingColors.textMuted,
+    fontSize: 14,
   },
   total: {
-    color: '#9CA3AF',
+    color: NothingColors.textSecondary,
+    fontSize: 14,
   },
   track: {
-    backgroundColor: '#E5E7EB',
-    borderRadius: 4,
+    backgroundColor: NothingColors.cardSecondary,
+    borderRadius: 3,
     overflow: 'hidden',
   },
   fill: {
-    borderRadius: 4,
+    borderRadius: 3,
   },
 });

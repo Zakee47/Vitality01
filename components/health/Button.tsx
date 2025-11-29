@@ -1,10 +1,11 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
+import { NothingColors } from '@/constants/Colors';
 
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'accent';
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   loading?: boolean;
@@ -52,6 +53,9 @@ export function Button({
   } else if (variant === 'ghost') {
     buttonStyles.push(styles.buttonGhost);
     textStyles.push(styles.textGhost);
+  } else if (variant === 'accent') {
+    buttonStyles.push(styles.buttonAccent);
+    textStyles.push(styles.textAccent);
   }
 
   if (disabled) {
@@ -80,7 +84,7 @@ export function Button({
     >
       {loading ? (
         <ActivityIndicator 
-          color={variant === 'primary' ? '#FFFFFF' : '#1a1a1a'} 
+          color={variant === 'primary' || variant === 'accent' ? NothingColors.background : NothingColors.text} 
           size="small" 
         />
       ) : (
@@ -101,62 +105,71 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   buttonSmall: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
   },
   buttonMedium: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingVertical: 14,
+    paddingHorizontal: 28,
   },
   buttonLarge: {
     paddingVertical: 18,
-    paddingHorizontal: 32,
+    paddingHorizontal: 36,
   },
   buttonPrimary: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: NothingColors.text,
   },
   buttonSecondary: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: NothingColors.card,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   buttonOutline: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: NothingColors.textSecondary,
   },
   buttonGhost: {
     backgroundColor: 'transparent',
   },
+  buttonAccent: {
+    backgroundColor: NothingColors.accent,
+  },
   buttonDisabled: {
-    opacity: 0.5,
+    opacity: 0.4,
   },
   fullWidth: {
     width: '100%',
   },
   text: {
     fontWeight: '600',
+    letterSpacing: 0.5,
   },
   textSmall: {
     fontSize: 14,
   },
   textMedium: {
-    fontSize: 16,
+    fontSize: 15,
   },
   textLarge: {
-    fontSize: 18,
+    fontSize: 16,
   },
   textPrimary: {
-    color: '#FFFFFF',
+    color: NothingColors.background,
   },
   textSecondary: {
-    color: '#1a1a1a',
+    color: NothingColors.text,
   },
   textOutline: {
-    color: '#1a1a1a',
+    color: NothingColors.text,
   },
   textGhost: {
-    color: '#1a1a1a',
+    color: NothingColors.text,
+  },
+  textAccent: {
+    color: NothingColors.text,
   },
   textDisabled: {
-    color: '#9CA3AF',
+    color: NothingColors.textMuted,
   },
 });

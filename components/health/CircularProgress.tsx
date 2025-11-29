@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Circle, G } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+import { NothingColors } from '@/constants/Colors';
 
 interface CircularProgressProps {
   value: number;
@@ -12,18 +13,20 @@ interface CircularProgressProps {
   label?: string;
   showValue?: boolean;
   unit?: string;
+  trackStyle?: 'circular' | 'oval';
 }
 
 export function CircularProgress({
   value,
   maxValue = 100,
   size = 100,
-  strokeWidth = 10,
-  color = '#22C55E',
-  backgroundColor = '#E5E7EB',
+  strokeWidth = 8,
+  color = NothingColors.accent,
+  backgroundColor = NothingColors.cardSecondary,
   label,
   showValue = true,
   unit = '%',
+  trackStyle = 'circular',
 }: CircularProgressProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
@@ -83,16 +86,20 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontWeight: '300',
+    color: NothingColors.text,
+    fontFamily: 'monospace',
   },
   unit: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '400',
+    color: NothingColors.textSecondary,
   },
   label: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
+    fontSize: 11,
+    color: NothingColors.textSecondary,
+    marginTop: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
 });

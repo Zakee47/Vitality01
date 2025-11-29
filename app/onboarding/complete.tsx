@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
+import { NothingColors } from '@/constants/Colors';
 
 export default function CompleteScreen() {
   const router = useRouter();
@@ -29,18 +30,23 @@ export default function CompleteScreen() {
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.emoji}>👋</Text>
+        <View style={styles.iconContainer}>
+          <View style={styles.checkmark}>
+            <View style={styles.checkmarkLine1} />
+            <View style={styles.checkmarkLine2} />
+          </View>
+        </View>
         <Text style={styles.title}>
-          Nice to meet you{profile.name ? `, ${profile.name}` : ''}!
+          Nice to meet you{profile.name ? `, ${profile.name}` : ''}
         </Text>
         <Text style={styles.subtitle}>
-          HealthAI is your health companion, helping you track fitness, nutrition, and sleep.
+          Your health companion is ready. Track fitness, sleep, and get AI-powered insights.
         </Text>
       </View>
 
       <View style={styles.footer}>
         <Button
-          title="Continue"
+          title="Get Started"
           onPress={handleComplete}
         />
       </View>
@@ -51,20 +57,20 @@ export default function CompleteScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.background,
   },
   progressContainer: {
     paddingHorizontal: 24,
     paddingTop: 16,
   },
   progressBar: {
-    height: 4,
-    backgroundColor: '#E5E7EB',
+    height: 3,
+    backgroundColor: NothingColors.cardSecondary,
     borderRadius: 2,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: NothingColors.accent,
     borderRadius: 2,
   },
   content: {
@@ -73,22 +79,54 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
   },
-  emoji: {
-    fontSize: 64,
-    marginBottom: 24,
+  iconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: NothingColors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 32,
+    borderWidth: 2,
+    borderColor: NothingColors.accent,
+  },
+  checkmark: {
+    width: 40,
+    height: 40,
+    position: 'relative',
+  },
+  checkmarkLine1: {
+    position: 'absolute',
+    width: 3,
+    height: 20,
+    backgroundColor: NothingColors.accent,
+    borderRadius: 2,
+    transform: [{ rotate: '45deg' }],
+    left: 8,
+    top: 15,
+  },
+  checkmarkLine2: {
+    position: 'absolute',
+    width: 3,
+    height: 32,
+    backgroundColor: NothingColors.accent,
+    borderRadius: 2,
+    transform: [{ rotate: '-45deg' }],
+    left: 20,
+    top: 5,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 26,
+    fontWeight: '300',
+    color: NothingColors.text,
     textAlign: 'center',
     marginBottom: 16,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#6B7280',
+    fontSize: 14,
+    color: NothingColors.textSecondary,
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 22,
   },
   footer: {
     paddingHorizontal: 24,

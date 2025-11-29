@@ -3,35 +3,35 @@ import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, Tex
 import { Ionicons } from '@expo/vector-icons';
 import { ChatBubble } from '@/components/health';
 import { useHealthStore, getHealthContext } from '@/stores/healthStore';
+import { NothingColors, HealthColors } from '@/constants/Colors';
 
 const API_BASE_URL = 'https://304f23ab-b9ed-4b4b-9995-643e1e194e68-00-2t1failkd459g.spock.replit.dev';
 
 const fallbackResponses: Record<string, string> = {
-  'vo2': `To improve your VO2 Max, the key is consistent cardio training that challenges your cardiovascular system:
+  'vo2': `To improve your VO2 Max, the key is consistent cardio training:
 
-- **High-Intensity Interval Training (HIIT)**: Short bursts of maximum effort followed by brief recovery periods.
-- **Tempo Runs/Threshold Training**: Sustained efforts at a challenging but manageable pace for 20-40 minutes.
-- **Long Steady-State Cardio**: Regular runs, cycles, or swims at moderate intensity for 45+ minutes.
+- High-Intensity Interval Training (HIIT)
+- Tempo Runs/Threshold Training
+- Long Steady-State Cardio
 
-Aim for 3-4 cardio sessions per week, mixing these approaches for best results!`,
+Aim for 3-4 cardio sessions per week!`,
 
-  'sleep': `Better sleep is foundational for recovery and performance:
+  'sleep': `Better sleep is foundational for recovery:
 
-- **Consistent Schedule**: Go to bed and wake up at the same time daily.
-- **Wind-Down Routine**: Start relaxing 1-2 hours before bed.
-- **Optimize Environment**: Keep your room cool (65-68°F), dark, and quiet.
-- **Limit Caffeine**: Avoid caffeine 8-10 hours before bedtime.
+- Consistent Schedule
+- Wind-Down Routine
+- Optimize Environment
+- Limit Caffeine
 
-Aim to gradually increase to 7-8 hours of quality sleep!`,
+Aim for 7-8 hours of quality sleep!`,
 
-  'default': `That's a great question about your health journey! Here are some key areas to focus on:
+  'default': `Great question about your health! Key areas to focus on:
 
-- **Sleep**: Aim for 7-8 hours of quality sleep each night.
-- **Nutrition**: Stay on track with your calorie and macro goals.
-- **Activity**: Keep being active with a mix of cardio and strength training.
-- **Recovery**: Don't forget rest days - your body needs them!
+- Sleep: Aim for 7-8 hours
+- Activity: Mix of cardio and strength
+- Recovery: Don't skip rest days
 
-Would you like specific advice on any of these areas?`
+What would you like specific advice on?`
 };
 
 function getFallbackResponse(message: string): string {
@@ -124,14 +124,14 @@ export default function ChatScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity 
-          style={styles.historyButton}
+          style={styles.headerButton}
           onPress={() => setShowHistory(!showHistory)}
         >
-          <Ionicons name="time-outline" size={24} color="#1a1a1a" />
+          <Ionicons name="time-outline" size={22} color={NothingColors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>AI Health Coach</Text>
-        <TouchableOpacity onPress={clearCurrentChat}>
-          <Ionicons name="add-outline" size={28} color="#1a1a1a" />
+        <Text style={styles.headerTitle}>AI COACH</Text>
+        <TouchableOpacity style={styles.headerButton} onPress={clearCurrentChat}>
+          <Ionicons name="add-outline" size={26} color={NothingColors.text} />
         </TouchableOpacity>
       </View>
 
@@ -140,7 +140,7 @@ export default function ChatScreen() {
           <View style={styles.historyHeader}>
             <Text style={styles.historyTitle}>Chat History</Text>
             <TouchableOpacity onPress={() => setShowHistory(false)}>
-              <Ionicons name="close" size={24} color="#1a1a1a" />
+              <Ionicons name="close" size={24} color={NothingColors.text} />
             </TouchableOpacity>
           </View>
           <TouchableOpacity 
@@ -151,7 +151,7 @@ export default function ChatScreen() {
             }}
           >
             <Text style={styles.newChatText}>Start new chat</Text>
-            <Ionicons name="create-outline" size={20} color="#1a1a1a" />
+            <Ionicons name="create-outline" size={18} color={NothingColors.text} />
           </TouchableOpacity>
           <ScrollView style={styles.historyList}>
             {chatSessions.map((session) => (
@@ -178,16 +178,20 @@ export default function ChatScreen() {
             {currentChat.length === 0 ? (
               <View style={styles.welcomeContainer}>
                 <View style={styles.welcomeIcon}>
-                  <Text style={styles.welcomeEmoji}>🧘</Text>
+                  <View style={styles.dotGrid}>
+                    {[...Array(9)].map((_, i) => (
+                      <View key={i} style={[styles.gridDot, i === 4 && styles.gridDotActive]} />
+                    ))}
+                  </View>
                 </View>
                 <Text style={styles.welcomeTitle}>
-                  Hi{profile.name ? `, ${profile.name}` : ''}!
+                  Hi{profile.name ? `, ${profile.name}` : ''}
                 </Text>
                 <Text style={styles.welcomeSubtitle}>
-                  I'm your AI health coach powered by OpenAI. Ask me anything about fitness, nutrition, sleep, or overall wellbeing.
+                  I'm your AI health coach. Ask me about fitness, sleep, or stress management.
                 </Text>
                 <View style={styles.suggestionsContainer}>
-                  <Text style={styles.suggestionsTitle}>Try asking:</Text>
+                  <Text style={styles.suggestionsTitle}>TRY ASKING</Text>
                   {suggestedQuestions.map((question, index) => (
                     <TouchableOpacity
                       key={index}
@@ -195,7 +199,7 @@ export default function ChatScreen() {
                       onPress={() => setMessage(question)}
                     >
                       <Text style={styles.suggestionText}>{question}</Text>
-                      <Ionicons name="arrow-forward" size={16} color="#3B82F6" />
+                      <Ionicons name="arrow-forward" size={16} color={NothingColors.accent} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -208,8 +212,11 @@ export default function ChatScreen() {
             {isLoading && (
               <View style={styles.loadingContainer}>
                 <View style={styles.loadingBubble}>
-                  <ActivityIndicator size="small" color="#6B7280" />
-                  <Text style={styles.loadingText}>Thinking...</Text>
+                  <View style={styles.loadingDots}>
+                    {[0, 1, 2].map((i) => (
+                      <View key={i} style={styles.loadingDot} />
+                    ))}
+                  </View>
                 </View>
               </View>
             )}
@@ -220,13 +227,10 @@ export default function ChatScreen() {
             keyboardVerticalOffset={100}
           >
             <View style={styles.inputContainer}>
-              <TouchableOpacity style={styles.attachButton}>
-                <Ionicons name="add" size={24} color="#6B7280" />
-              </TouchableOpacity>
               <TextInput
                 style={styles.input}
-                placeholder="Ask HealthAI anything..."
-                placeholderTextColor="#9CA3AF"
+                placeholder="Ask anything..."
+                placeholderTextColor={NothingColors.textMuted}
                 value={message}
                 onChangeText={setMessage}
                 multiline
@@ -237,7 +241,7 @@ export default function ChatScreen() {
                 onPress={sendMessage}
                 disabled={!message.trim() || isLoading}
               >
-                <Ionicons name="send" size={20} color="#FFFFFF" />
+                <Ionicons name="arrow-up" size={20} color={NothingColors.background} />
               </TouchableOpacity>
             </View>
           </KeyboardAvoidingView>
@@ -250,29 +254,35 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: NothingColors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: NothingColors.border,
   },
-  historyButton: {
-    padding: 4,
+  headerButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: NothingColors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 12,
+    fontWeight: '600',
+    color: NothingColors.text,
+    letterSpacing: 2,
   },
   historyContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
     padding: 20,
   },
   historyHeader: {
@@ -282,48 +292,54 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   historyTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 22,
+    fontWeight: '300',
+    color: NothingColors.text,
   },
   newChatButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3F4F6',
-    paddingVertical: 16,
-    borderRadius: 16,
+    backgroundColor: NothingColors.card,
+    paddingVertical: 14,
+    borderRadius: 14,
     marginBottom: 20,
     gap: 8,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   newChatText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1a1a1a',
+    fontSize: 15,
+    fontWeight: '500',
+    color: NothingColors.text,
   },
   historyList: {
     flex: 1,
   },
   historyItem: {
-    backgroundColor: '#F8F9FA',
+    backgroundColor: NothingColors.card,
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   historyDate: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 11,
+    color: NothingColors.textMuted,
     marginBottom: 4,
+    fontFamily: 'monospace',
   },
   historyItemTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1a1a1a',
+    fontSize: 15,
+    fontWeight: '500',
+    color: NothingColors.text,
   },
   emptyHistory: {
     textAlign: 'center',
-    color: '#9CA3AF',
+    color: NothingColors.textMuted,
     marginTop: 40,
+    fontSize: 14,
   },
   chatContainer: {
     flex: 1,
@@ -339,26 +355,41 @@ const styles = StyleSheet.create({
   welcomeIcon: {
     width: 80,
     height: 80,
-    borderRadius: 40,
-    backgroundColor: '#EBF5FF',
+    borderRadius: 20,
+    backgroundColor: NothingColors.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
-  welcomeEmoji: {
-    fontSize: 40,
+  dotGrid: {
+    width: 36,
+    height: 36,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  gridDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: NothingColors.textMuted,
+  },
+  gridDotActive: {
+    backgroundColor: NothingColors.accent,
   },
   welcomeTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 26,
+    fontWeight: '300',
+    color: NothingColors.text,
     marginBottom: 8,
   },
   welcomeSubtitle: {
-    fontSize: 16,
-    color: '#6B7280',
+    fontSize: 14,
+    color: NothingColors.textSecondary,
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 22,
     marginBottom: 32,
     paddingHorizontal: 20,
   },
@@ -366,85 +397,81 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   suggestionsTitle: {
-    fontSize: 14,
+    fontSize: 11,
     fontWeight: '600',
-    color: '#6B7280',
+    color: NothingColors.textSecondary,
     marginBottom: 12,
+    letterSpacing: 1,
   },
   suggestionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.card,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderRadius: 12,
     marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   suggestionText: {
-    fontSize: 15,
-    color: '#1a1a1a',
+    fontSize: 14,
+    color: NothingColors.text,
   },
   loadingContainer: {
     alignSelf: 'flex-start',
     marginTop: 8,
   },
   loadingBubble: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 20,
-    gap: 8,
+    backgroundColor: NothingColors.card,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
-  loadingText: {
-    fontSize: 14,
-    color: '#6B7280',
+  loadingDots: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  loadingDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: NothingColors.textMuted,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
     paddingVertical: 12,
     paddingBottom: 24,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    gap: 8,
-  },
-  attachButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderTopColor: NothingColors.border,
+    gap: 10,
   },
   input: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: NothingColors.card,
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontSize: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    fontSize: 15,
     maxHeight: 100,
-    color: '#1a1a1a',
+    color: NothingColors.text,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   sendButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#3B82F6',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: NothingColors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendButtonDisabled: {
-    backgroundColor: '#D1D5DB',
+    backgroundColor: NothingColors.cardSecondary,
   },
 });

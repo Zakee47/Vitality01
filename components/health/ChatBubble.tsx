@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ChatMessage } from '@/types/health';
+import { NothingColors } from '@/constants/Colors';
 
 interface ChatBubbleProps {
   message: ChatMessage;
@@ -29,7 +30,7 @@ export function ChatBubble({ message }: ChatBubbleProps) {
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 4,
+    marginVertical: 6,
     maxWidth: '85%',
   },
   userContainer: {
@@ -43,30 +44,33 @@ const styles = StyleSheet.create({
   bubble: {
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 20,
+    borderRadius: 18,
   },
   userBubble: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: NothingColors.accent,
     borderBottomRightRadius: 4,
   },
   assistantBubble: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: NothingColors.card,
     borderBottomLeftRadius: 4,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   text: {
-    fontSize: 16,
+    fontSize: 15,
     lineHeight: 22,
   },
   userText: {
-    color: '#FFFFFF',
+    color: NothingColors.text,
   },
   assistantText: {
-    color: '#1a1a1a',
+    color: NothingColors.text,
   },
   timestamp: {
-    fontSize: 11,
-    color: '#9CA3AF',
+    fontSize: 10,
+    color: NothingColors.textMuted,
     marginTop: 4,
     marginHorizontal: 4,
+    fontFamily: 'monospace',
   },
 });

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
+import { NothingColors } from '@/constants/Colors';
 
 export default function NameScreen() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function NameScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={24} color="#1a1a1a" />
+          <Ionicons name="chevron-back" size={24} color={NothingColors.text} />
         </TouchableOpacity>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: '40%' }]} />
@@ -34,13 +35,13 @@ export default function NameScreen() {
       >
         <Text style={styles.title}>What's your name?</Text>
         <Text style={styles.subtitle}>
-          We'll use this to personalize your experience.
+          We'll personalize your experience
         </Text>
 
         <TextInput
           style={styles.input}
           placeholder="Enter your name"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={NothingColors.textMuted}
           value={name}
           onChangeText={setName}
           autoFocus
@@ -62,7 +63,7 @@ export default function NameScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.background,
   },
   header: {
     flexDirection: 'row',
@@ -72,17 +73,24 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   backButton: {
-    padding: 4,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: NothingColors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   progressBar: {
     flex: 1,
-    height: 4,
-    backgroundColor: '#E5E7EB',
+    height: 3,
+    backgroundColor: NothingColors.cardSecondary,
     borderRadius: 2,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: NothingColors.accent,
     borderRadius: 2,
   },
   content: {
@@ -91,23 +99,28 @@ const styles = StyleSheet.create({
     paddingTop: 48,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 26,
+    fontWeight: '300',
+    color: NothingColors.text,
     marginBottom: 8,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 16,
-    color: '#6B7280',
-    marginBottom: 32,
+    fontSize: 14,
+    color: NothingColors.textSecondary,
+    marginBottom: 40,
+    textAlign: 'center',
   },
   input: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#1a1a1a',
-    borderBottomWidth: 2,
-    borderBottomColor: '#1a1a1a',
-    paddingVertical: 12,
+    fontSize: 22,
+    fontWeight: '300',
+    color: NothingColors.text,
+    textAlign: 'center',
+    backgroundColor: NothingColors.card,
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   footer: {
     paddingHorizontal: 24,

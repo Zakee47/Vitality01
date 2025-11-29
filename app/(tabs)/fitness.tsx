@@ -3,15 +3,15 @@ import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, Mod
 import { Ionicons } from '@expo/vector-icons';
 import { CircularProgress, MetricCard, Button } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
-import { HealthColors } from '@/constants/Colors';
+import { NothingColors, HealthColors } from '@/constants/Colors';
 
 const workoutTypes = [
-  { id: 'run', name: 'Running', icon: 'walk-outline', color: '#22C55E' },
-  { id: 'strength', name: 'Strength', icon: 'barbell-outline', color: '#F59E0B' },
-  { id: 'yoga', name: 'Yoga', icon: 'body-outline', color: '#8B5CF6' },
-  { id: 'cycling', name: 'Cycling', icon: 'bicycle-outline', color: '#3B82F6' },
-  { id: 'swimming', name: 'Swimming', icon: 'water-outline', color: '#06B6D4' },
-  { id: 'hiit', name: 'HIIT', icon: 'flash-outline', color: '#EF4444' },
+  { id: 'run', name: 'Running', icon: 'walk-outline', color: HealthColors.success },
+  { id: 'strength', name: 'Strength', icon: 'barbell-outline', color: HealthColors.warning },
+  { id: 'yoga', name: 'Yoga', icon: 'body-outline', color: HealthColors.sleep },
+  { id: 'cycling', name: 'Cycling', icon: 'bicycle-outline', color: HealthColors.info },
+  { id: 'swimming', name: 'Swimming', icon: 'water-outline', color: HealthColors.water },
+  { id: 'hiit', name: 'HIIT', icon: 'flash-outline', color: HealthColors.strain },
 ];
 
 export default function FitnessScreen() {
@@ -22,9 +22,9 @@ export default function FitnessScreen() {
   const [calories, setCalories] = useState('');
 
   const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
-    month: 'long',
+    month: 'short',
   });
 
   const weeklyGoal = 150;
@@ -55,11 +55,11 @@ export default function FitnessScreen() {
       >
         <View style={styles.header}>
           <View>
+            <Text style={styles.headerDate}>{today.toUpperCase()}</Text>
             <Text style={styles.headerTitle}>Fitness</Text>
-            <Text style={styles.headerDate}>{today}</Text>
           </View>
           <TouchableOpacity style={styles.calendarButton}>
-            <Ionicons name="calendar-outline" size={24} color="#1a1a1a" />
+            <Ionicons name="calendar-outline" size={22} color={NothingColors.text} />
           </TouchableOpacity>
         </View>
 
@@ -71,24 +71,24 @@ export default function FitnessScreen() {
           <View style={styles.overviewContent}>
             <CircularProgress
               value={weeklyProgress}
-              size={140}
-              strokeWidth={12}
+              size={130}
+              strokeWidth={10}
               color={HealthColors.success}
               showValue={true}
             />
             <View style={styles.overviewStats}>
               <View style={styles.overviewStat}>
-                <Ionicons name="flame-outline" size={20} color={HealthColors.strain} />
+                <Ionicons name="flame-outline" size={18} color={HealthColors.strain} />
                 <Text style={styles.overviewStatValue}>{workouts.reduce((acc, w) => acc + w.calories, 0)}</Text>
                 <Text style={styles.overviewStatLabel}>Calories</Text>
               </View>
               <View style={styles.overviewStat}>
-                <Ionicons name="fitness-outline" size={20} color={HealthColors.success} />
+                <Ionicons name="fitness-outline" size={18} color={HealthColors.success} />
                 <Text style={styles.overviewStatValue}>{workouts.length}</Text>
                 <Text style={styles.overviewStatLabel}>Workouts</Text>
               </View>
               <View style={styles.overviewStat}>
-                <Ionicons name="time-outline" size={20} color={HealthColors.info} />
+                <Ionicons name="time-outline" size={18} color={HealthColors.info} />
                 <Text style={styles.overviewStatValue}>{weeklyMinutes}</Text>
                 <Text style={styles.overviewStatLabel}>Minutes</Text>
               </View>
@@ -97,7 +97,7 @@ export default function FitnessScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Start</Text>
+          <Text style={styles.sectionTitle}>QUICK START</Text>
           <View style={styles.workoutGrid}>
             {workoutTypes.map((workout) => (
               <TouchableOpacity
@@ -108,8 +108,8 @@ export default function FitnessScreen() {
                   setShowAddWorkout(true);
                 }}
               >
-                <View style={[styles.workoutIcon, { backgroundColor: `${workout.color}15` }]}>
-                  <Ionicons name={workout.icon as any} size={24} color={workout.color} />
+                <View style={[styles.workoutIcon, { borderColor: workout.color }]}>
+                  <Ionicons name={workout.icon as any} size={22} color={workout.color} />
                 </View>
                 <Text style={styles.workoutTypeName}>{workout.name}</Text>
               </TouchableOpacity>
@@ -118,7 +118,7 @@ export default function FitnessScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Health Vitals</Text>
+          <Text style={styles.sectionTitle}>HEALTH VITALS</Text>
           <View style={styles.vitalsGrid}>
             <MetricCard
               title="Heart Rate"
@@ -139,17 +139,17 @@ export default function FitnessScreen() {
               trend="up"
             />
           </View>
-          <View style={[styles.vitalsGrid, { marginTop: 12 }]}>
+          <View style={[styles.vitalsGrid, { marginTop: 10 }]}>
             <MetricCard
               title="VO2 Max"
               value={42.5}
-              unit="ml/kg/min"
+              unit="ml/kg"
               status="normal"
               icon="speedometer-outline"
               color={HealthColors.success}
             />
             <MetricCard
-              title="Active Energy"
+              title="Active"
               value={485}
               unit="kcal"
               icon="flame-outline"
@@ -160,28 +160,28 @@ export default function FitnessScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Workouts</Text>
+            <Text style={styles.sectionTitle}>RECENT EXERCISE</Text>
             <TouchableOpacity>
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
           {workouts.length === 0 ? (
             <View style={styles.emptyState}>
-              <Ionicons name="fitness-outline" size={48} color="#D1D5DB" />
+              <Ionicons name="fitness-outline" size={40} color={NothingColors.textMuted} />
               <Text style={styles.emptyText}>No workouts yet</Text>
-              <Text style={styles.emptySubtext}>Start your first workout to see it here</Text>
+              <Text style={styles.emptySubtext}>Start your first workout</Text>
             </View>
           ) : (
             workouts.slice(-5).reverse().map((workout) => (
               <View key={workout.id} style={styles.workoutCard}>
                 <View style={styles.workoutCardIcon}>
-                  <Ionicons name="fitness-outline" size={24} color={HealthColors.success} />
+                  <Ionicons name="fitness-outline" size={22} color={HealthColors.success} />
                 </View>
                 <View style={styles.workoutCardContent}>
                   <Text style={styles.workoutCardTitle}>{workout.type}</Text>
                   <Text style={styles.workoutCardMeta}>
-                    {workout.duration} min • {workout.calories} kcal
-                    {workout.distance ? ` • ${workout.distance} km` : ''}
+                    {workout.duration} min  {workout.calories} kcal
+                    {workout.distance ? `  ${workout.distance} km` : ''}
                   </Text>
                 </View>
                 <Text style={styles.workoutCardTime}>
@@ -201,7 +201,7 @@ export default function FitnessScreen() {
         style={styles.fab}
         onPress={() => setShowAddWorkout(true)}
       >
-        <Ionicons name="add" size={28} color="#FFFFFF" />
+        <Ionicons name="add" size={28} color={NothingColors.background} />
       </TouchableOpacity>
 
       <Modal
@@ -215,26 +215,27 @@ export default function FitnessScreen() {
           style={styles.modalOverlay}
         >
           <View style={styles.modalContent}>
+            <View style={styles.modalHandle} />
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Log Workout</Text>
               <TouchableOpacity onPress={() => setShowAddWorkout(false)}>
-                <Ionicons name="close" size={24} color="#1a1a1a" />
+                <Ionicons name="close" size={24} color={NothingColors.text} />
               </TouchableOpacity>
             </View>
             
-            <Text style={styles.inputLabel}>Workout Type</Text>
+            <Text style={styles.inputLabel}>WORKOUT TYPE</Text>
             <View style={styles.typeGrid}>
               {workoutTypes.map((type) => (
                 <TouchableOpacity
                   key={type.id}
                   style={[
                     styles.typeButton,
-                    selectedType === type.id && { borderColor: type.color, backgroundColor: `${type.color}10` }
+                    selectedType === type.id && styles.typeButtonSelected
                   ]}
                   onPress={() => setSelectedType(type.id)}
                 >
-                  <Ionicons name={type.icon as any} size={20} color={type.color} />
-                  <Text style={styles.typeButtonText}>{type.name}</Text>
+                  <Ionicons name={type.icon as any} size={18} color={selectedType === type.id ? NothingColors.background : type.color} />
+                  <Text style={[styles.typeButtonText, selectedType === type.id && styles.typeButtonTextSelected]}>{type.name}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -242,6 +243,7 @@ export default function FitnessScreen() {
             <TextInput
               style={styles.input}
               placeholder="Duration (minutes)"
+              placeholderTextColor={NothingColors.textMuted}
               value={duration}
               onChangeText={setDuration}
               keyboardType="numeric"
@@ -249,6 +251,7 @@ export default function FitnessScreen() {
             <TextInput
               style={styles.input}
               placeholder="Calories burned (optional)"
+              placeholderTextColor={NothingColors.textMuted}
               value={calories}
               onChangeText={setCalories}
               keyboardType="numeric"
@@ -269,7 +272,7 @@ export default function FitnessScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: NothingColors.background,
   },
   scrollView: {
     flex: 1,
@@ -284,31 +287,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
   },
+  headerDate: {
+    fontSize: 11,
+    color: NothingColors.textSecondary,
+    letterSpacing: 1,
+    fontWeight: '500',
+  },
   headerTitle: {
     fontSize: 28,
-    fontWeight: '700',
-    color: '#1a1a1a',
-  },
-  headerDate: {
-    fontSize: 14,
-    color: '#6B7280',
+    fontWeight: '300',
+    color: NothingColors.text,
     marginTop: 4,
   },
   calendarButton: {
-    padding: 8,
-    backgroundColor: '#FFFFFF',
+    padding: 10,
+    backgroundColor: NothingColors.card,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   overviewCard: {
     margin: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.card,
     borderRadius: 20,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   overviewHeader: {
     flexDirection: 'row',
@@ -317,13 +321,14 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   overviewTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 16,
+    fontWeight: '500',
+    color: NothingColors.text,
   },
   overviewGoal: {
     fontSize: 14,
-    color: '#6B7280',
+    color: NothingColors.textSecondary,
+    fontFamily: 'monospace',
   },
   overviewContent: {
     flexDirection: 'row',
@@ -333,7 +338,7 @@ const styles = StyleSheet.create({
   overviewStats: {
     flex: 1,
     marginLeft: 24,
-    gap: 16,
+    gap: 14,
   },
   overviewStat: {
     flexDirection: 'row',
@@ -342,12 +347,15 @@ const styles = StyleSheet.create({
   },
   overviewStatValue: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontWeight: '300',
+    color: NothingColors.text,
+    fontFamily: 'monospace',
   },
   overviewStatLabel: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 11,
+    color: NothingColors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   section: {
     paddingHorizontal: 20,
@@ -357,88 +365,89 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1a1a1a',
-    marginBottom: 16,
+    fontSize: 11,
+    fontWeight: '600',
+    color: NothingColors.textSecondary,
+    marginBottom: 14,
+    letterSpacing: 1,
   },
   seeAll: {
-    fontSize: 14,
-    color: '#3B82F6',
+    fontSize: 12,
+    color: NothingColors.accent,
     fontWeight: '500',
+    marginBottom: 14,
   },
   workoutGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 10,
   },
   workoutTypeCard: {
     width: '31%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: NothingColors.card,
+    borderRadius: 14,
+    padding: 14,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   workoutIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: NothingColors.cardSecondary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
+    borderWidth: 1,
   },
   workoutTypeName: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '500',
-    color: '#1a1a1a',
+    color: NothingColors.text,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   vitalsGrid: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   emptyState: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.card,
     borderRadius: 16,
     padding: 32,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   emptyText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#6B7280',
+    fontSize: 15,
+    fontWeight: '500',
+    color: NothingColors.textSecondary,
     marginTop: 12,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#9CA3AF',
+    fontSize: 13,
+    color: NothingColors.textMuted,
     marginTop: 4,
   },
   workoutCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    backgroundColor: NothingColors.card,
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   workoutCardIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#DCFCE7',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: NothingColors.cardSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -447,18 +456,20 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   workoutCardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1a1a1a',
+    fontSize: 15,
+    fontWeight: '500',
+    color: NothingColors.text,
   },
   workoutCardMeta: {
-    fontSize: 13,
-    color: '#6B7280',
+    fontSize: 12,
+    color: NothingColors.textSecondary,
     marginTop: 2,
+    fontFamily: 'monospace',
   },
   workoutCardTime: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 11,
+    color: NothingColors.textMuted,
+    fontFamily: 'monospace',
   },
   fab: {
     position: 'absolute',
@@ -467,26 +478,29 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: NothingColors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.card,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
     paddingBottom: 40,
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: NothingColors.border,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 20,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -496,14 +510,15 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontWeight: '500',
+    color: NothingColors.text,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#6B7280',
+    fontSize: 11,
+    fontWeight: '600',
+    color: NothingColors.textSecondary,
     marginBottom: 12,
+    letterSpacing: 1,
   },
   typeGrid: {
     flexDirection: 'row',
@@ -514,23 +529,34 @@ const styles = StyleSheet.create({
   typeButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: NothingColors.border,
+    backgroundColor: NothingColors.cardSecondary,
     gap: 6,
+  },
+  typeButtonSelected: {
+    borderColor: NothingColors.accent,
+    backgroundColor: NothingColors.accent,
   },
   typeButtonText: {
     fontSize: 13,
-    color: '#1a1a1a',
+    color: NothingColors.text,
     fontWeight: '500',
   },
+  typeButtonTextSelected: {
+    color: NothingColors.background,
+  },
   input: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: NothingColors.cardSecondary,
     borderRadius: 12,
     padding: 16,
-    fontSize: 16,
+    fontSize: 15,
     marginBottom: 12,
+    color: NothingColors.text,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
 });

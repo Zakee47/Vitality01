@@ -1,13 +1,24 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DarkTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, View, StyleSheet, Dimensions } from 'react-native';
 import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { NothingColors } from '@/constants/Colors';
 
 const MAX_MOBILE_WIDTH = 430;
+
+const NothingTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: NothingColors.accent,
+    background: NothingColors.background,
+    card: NothingColors.card,
+    text: NothingColors.text,
+    border: NothingColors.border,
+  },
+};
 
 function MobileContainer({ children }: { children: React.ReactNode }) {
   const { width } = Dimensions.get('window');
@@ -27,7 +38,6 @@ function MobileContainer({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
@@ -37,14 +47,14 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={DefaultTheme}>
+    <ThemeProvider value={NothingTheme}>
       <MobileContainer>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="onboarding" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="+not-found" />
         </Stack>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
       </MobileContainer>
     </ThemeProvider>
   );
@@ -53,11 +63,11 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   fullContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.background,
   },
   outerContainer: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -65,16 +75,10 @@ const styles = StyleSheet.create({
     width: MAX_MOBILE_WIDTH,
     height: '100%',
     maxHeight: 932,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.background,
     overflow: 'hidden',
     ...(Platform.OS === 'web' ? {
-      boxShadow: '0 4px 24px rgba(0, 0, 0, 0.15)',
-    } : {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.15,
-      shadowRadius: 24,
-      elevation: 8,
-    }),
+      boxShadow: '0 0 60px rgba(255, 0, 0, 0.1)',
+    } : {}),
   },
 });

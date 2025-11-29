@@ -3,6 +3,27 @@
 ## Overview
 HealthAI is a mobile-first personal health companion app built with React Native/Expo. It helps users track fitness and sleep while providing an AI-powered health coach for personalized advice using OpenAI's GPT-4o-mini model.
 
+## Design System - Nothing Phone Aesthetic
+The app uses the Nothing Phone UI design language:
+- **Background**: Pure black (#000000)
+- **Cards**: Dark gray (#1A1A1A, #242424)
+- **Accent**: Red (#FF0000) for highlights, active states, and CTAs
+- **Text**: White (#FFFFFF) primary, gray (#8A8A8A) secondary
+- **Typography**: Light font weights (300-500), monospace for values
+- **Elements**: Dot-matrix patterns, rounded cards, minimal design
+
+### Color Constants (constants/Colors.ts)
+```typescript
+NothingColors = {
+  background: '#000000',
+  card: '#1A1A1A',
+  accent: '#FF0000',
+  text: '#FFFFFF',
+  textSecondary: '#8A8A8A',
+  border: '#2A2A2A',
+}
+```
+
 ## Project Structure
 ```
 ├── app/                    # Expo Router screens
@@ -33,7 +54,7 @@ HealthAI is a mobile-first personal health companion app built with React Native
 ├── types/
 │   └── health.ts          # TypeScript types
 └── constants/
-    └── Colors.ts          # Color palette
+    └── Colors.ts          # Nothing Phone color palette
 ```
 
 ## Features
@@ -46,7 +67,7 @@ HealthAI is a mobile-first personal health companion app built with React Native
 - App is constrained to 430px max width on web to simulate mobile viewport
 - Touch targets are minimum 44x44 pixels for iOS HIG compliance
 - Haptic feedback on native platforms for tab navigation
-- Optimized tab bar styling for mobile devices
+- Dark theme optimized for OLED displays
 
 ## Running the App
 ```bash
@@ -77,6 +98,8 @@ This runs both the Express API server (port 3001) and the Expo web app (port 500
 - expo-haptics: Haptic feedback
 
 ## Recent Updates
+- Complete UI redesign to Nothing Phone aesthetic (dark theme, red accents, minimal design)
 - Removed nutrition tracking feature and all related components
 - App now focuses on fitness, sleep, and stress management
 - Simplified to 3 tabs: Home, Fitness, AI Coach
+- Updated all components and screens with new color palette

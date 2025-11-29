@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, GoalCard } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
 import { FocusArea } from '@/types/health';
+import { NothingColors, HealthColors } from '@/constants/Colors';
 
 const focusAreas = [
   {
@@ -12,21 +13,21 @@ const focusAreas = [
     title: 'Better sleep',
     description: 'Feeling rested every night and maintaining good sleep habits.',
     icon: 'moon-outline' as const,
-    color: '#6366F1',
+    color: HealthColors.sleep,
   },
   {
     id: 'fitness' as FocusArea,
     title: 'Lasting fitness',
     description: 'Building strength and endurance to be at your best.',
     icon: 'fitness-outline' as const,
-    color: '#F59E0B',
+    color: HealthColors.warning,
   },
   {
     id: 'stress' as FocusArea,
     title: 'Stress management',
     description: 'Reducing stress and improving mental wellbeing.',
     icon: 'heart-outline' as const,
-    color: '#EF4444',
+    color: HealthColors.strain,
   },
 ];
 
@@ -56,7 +57,7 @@ export default function FocusScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={24} color="#1a1a1a" />
+          <Ionicons name="chevron-back" size={24} color={NothingColors.text} />
         </TouchableOpacity>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: '80%' }]} />
@@ -64,8 +65,8 @@ export default function FocusScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Is there anything else you'd like to focus on?</Text>
-        <Text style={styles.subtitle}>Select areas for personalized insights</Text>
+        <Text style={styles.title}>Any other areas to focus on?</Text>
+        <Text style={styles.subtitle}>SELECT FOR PERSONALIZED INSIGHTS</Text>
 
         <View style={styles.areasContainer}>
           {focusAreas.map((area) => (
@@ -102,7 +103,7 @@ export default function FocusScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: NothingColors.background,
   },
   header: {
     flexDirection: 'row',
@@ -110,20 +111,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 16,
     gap: 16,
-    backgroundColor: '#FFFFFF',
   },
   backButton: {
-    padding: 4,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: NothingColors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: NothingColors.border,
   },
   progressBar: {
     flex: 1,
-    height: 4,
-    backgroundColor: '#E5E7EB',
+    height: 3,
+    backgroundColor: NothingColors.cardSecondary,
     borderRadius: 2,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: NothingColors.accent,
     borderRadius: 2,
   },
   content: {
@@ -133,16 +140,18 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontWeight: '300',
+    color: NothingColors.text,
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
-    color: '#6B7280',
+    fontSize: 11,
+    color: NothingColors.textSecondary,
     marginBottom: 24,
     textAlign: 'center',
+    letterSpacing: 1,
+    fontWeight: '500',
   },
   areasContainer: {
     paddingBottom: 24,
@@ -151,7 +160,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 32,
     paddingTop: 16,
-    backgroundColor: '#F8F9FA',
     gap: 12,
   },
   skipButton: {

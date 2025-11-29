@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { NothingColors } from '@/constants/Colors';
 
 interface MetricCardProps {
   title: string;
@@ -15,17 +16,10 @@ interface MetricCardProps {
 }
 
 const statusColors = {
-  normal: '#22C55E',
-  lower: '#EF4444',
-  higher: '#F59E0B',
-  optimal: '#22C55E',
-};
-
-const statusLabels = {
-  normal: 'Normal',
-  lower: 'Lower',
-  higher: 'Higher',
-  optimal: 'Optimal',
+  normal: NothingColors.success,
+  lower: NothingColors.accent,
+  higher: NothingColors.warning,
+  optimal: NothingColors.success,
 };
 
 export function MetricCard({
@@ -34,7 +28,7 @@ export function MetricCard({
   unit,
   status,
   icon,
-  color = '#6B7280',
+  color = NothingColors.textSecondary,
   trend,
   onPress,
   compact = false,
@@ -43,20 +37,20 @@ export function MetricCard({
     <View style={[styles.container, compact && styles.containerCompact]}>
       <View style={styles.header}>
         {icon && (
-          <Ionicons name={icon} size={compact ? 16 : 20} color={color} style={styles.icon} />
+          <Ionicons name={icon} size={compact ? 14 : 18} color={color} style={styles.icon} />
         )}
         <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
       </View>
       <View style={styles.valueContainer}>
         <Text style={[styles.value, compact && styles.valueCompact]}>
           {value}
-          {unit && <Text style={styles.unit}> {unit}</Text>}
+          {unit && <Text style={styles.unit}>{unit}</Text>}
         </Text>
         {trend && (
           <Ionicons
             name={trend === 'up' ? 'trending-up' : trend === 'down' ? 'trending-down' : 'remove'}
-            size={16}
-            color={trend === 'up' ? '#22C55E' : trend === 'down' ? '#EF4444' : '#6B7280'}
+            size={14}
+            color={trend === 'up' ? NothingColors.success : trend === 'down' ? NothingColors.accent : NothingColors.textSecondary}
             style={styles.trendIcon}
           />
         )}
@@ -65,7 +59,7 @@ export function MetricCard({
         <View style={styles.statusContainer}>
           <View style={[styles.statusDot, { backgroundColor: statusColors[status] }]} />
           <Text style={[styles.statusText, { color: statusColors[status] }]}>
-            {statusLabels[status]}
+            {status.charAt(0).toUpperCase() + status.slice(1)}
           </Text>
         </View>
       )}
@@ -85,17 +79,21 @@ export function MetricCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.card,
     borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    padding: 14,
+    minWidth: 100,
+    ...(Platform.OS === 'web' ? {} : {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 3,
+    }),
   },
   containerCompact: {
     padding: 12,
+    minWidth: 95,
   },
   header: {
     flexDirection: 'row',
@@ -103,49 +101,55 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   icon: {
-    marginRight: 6,
+    marginRight: 4,
   },
   title: {
-    fontSize: 14,
-    color: '#6B7280',
+    fontSize: 11,
+    color: NothingColors.textSecondary,
     fontWeight: '500',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   titleCompact: {
-    fontSize: 12,
+    fontSize: 10,
   },
   valueContainer: {
     flexDirection: 'row',
     alignItems: 'baseline',
   },
   value: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 22,
+    fontWeight: '300',
+    color: NothingColors.text,
+    fontFamily: 'monospace',
   },
   valueCompact: {
-    fontSize: 22,
+    fontSize: 18,
   },
   unit: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#6B7280',
+    fontSize: 12,
+    fontWeight: '400',
+    color: NothingColors.textSecondary,
+    marginLeft: 2,
   },
   trendIcon: {
-    marginLeft: 8,
+    marginLeft: 6,
   },
   statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 6,
   },
   statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 6,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 4,
   },
   statusText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 10,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
 });

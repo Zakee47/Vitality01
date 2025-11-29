@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { NothingColors } from '@/constants/Colors';
 
 interface GoalCardProps {
   title: string;
@@ -15,7 +16,7 @@ export function GoalCard({
   title,
   description,
   icon,
-  iconColor = '#6366F1',
+  iconColor = NothingColors.accent,
   selected = false,
   onPress,
 }: GoalCardProps) {
@@ -29,12 +30,12 @@ export function GoalCard({
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.description}>{description}</Text>
       </View>
-      <View style={[styles.iconContainer, { backgroundColor: `${iconColor}15` }]}>
-        <Ionicons name={icon} size={32} color={iconColor} />
+      <View style={[styles.iconContainer, selected && styles.iconContainerSelected]}>
+        <Ionicons name={icon} size={28} color={selected ? NothingColors.background : iconColor} />
       </View>
       {selected && (
         <View style={styles.checkmark}>
-          <Ionicons name="checkmark-circle" size={24} color="#22C55E" />
+          <Ionicons name="checkmark" size={18} color={NothingColors.text} />
         </View>
       )}
     </TouchableOpacity>
@@ -43,50 +44,65 @@ export function GoalCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: NothingColors.card,
     borderRadius: 16,
-    padding: 20,
+    padding: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: NothingColors.border,
+    ...(Platform.OS === 'web' ? {} : {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 3,
+    }),
   },
   containerSelected: {
-    borderColor: '#6366F1',
-    backgroundColor: '#F8F9FF',
+    borderColor: NothingColors.accent,
+    backgroundColor: NothingColors.cardSecondary,
   },
   content: {
     flex: 1,
     marginRight: 16,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1a1a1a',
+    fontSize: 16,
+    fontWeight: '600',
+    color: NothingColors.text,
     marginBottom: 4,
   },
   description: {
-    fontSize: 14,
-    color: '#6B7280',
-    lineHeight: 20,
+    fontSize: 13,
+    color: NothingColors.textSecondary,
+    lineHeight: 18,
   },
   iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: NothingColors.cardSecondary,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: NothingColors.border,
+  },
+  iconContainerSelected: {
+    backgroundColor: NothingColors.accent,
+    borderColor: NothingColors.accent,
   },
   checkmark: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: 10,
+    right: 10,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: NothingColors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

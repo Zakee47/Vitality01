@@ -1,43 +1,65 @@
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
-export const Colors = {
-  light: {
-    text: '#11181C',
-    textSecondary: '#687076',
-    background: '#F8F9FA',
-    card: '#FFFFFF',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-    border: '#E8EAED',
-  },
-  dark: {
-    text: '#ECEDEE',
-    textSecondary: '#9BA1A6',
-    background: '#151718',
-    card: '#1E2022',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-    border: '#2C2F31',
-  },
+export const NothingColors = {
+  background: '#000000',
+  backgroundSecondary: '#0D0D0D',
+  card: '#1A1A1A',
+  cardSecondary: '#242424',
+  cardHighlight: '#2A2A2A',
+  
+  text: '#FFFFFF',
+  textSecondary: '#8A8A8A',
+  textMuted: '#5A5A5A',
+  
+  accent: '#FF0000',
+  accentLight: '#FF3333',
+  accentDark: '#CC0000',
+  
+  success: '#00FF66',
+  warning: '#FFB800',
+  error: '#FF0000',
+  
+  border: '#2A2A2A',
+  borderLight: '#3A3A3A',
+  
+  dotActive: '#FFFFFF',
+  dotInactive: '#3A3A3A',
 };
 
 export const HealthColors = {
-  strain: '#F59E0B',
-  recovery: '#22C55E',
-  sleep: '#6366F1',
-  stress: '#10B981',
-  heart: '#EF4444',
-  nutrition: '#8B5CF6',
-  water: '#3B82F6',
-  primary: '#1a1a1a',
-  secondary: '#6B7280',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
+  strain: '#FF0000',
+  recovery: '#00FF66',
+  sleep: '#8A8AFF',
+  stress: '#00FF66',
+  heart: '#FF0000',
+  water: '#4A9EFF',
+  primary: '#FFFFFF',
+  secondary: '#8A8A8A',
+  success: '#00FF66',
+  warning: '#FFB800',
+  danger: '#FF0000',
+  info: '#4A9EFF',
+};
+
+export const Colors = {
+  light: {
+    text: '#FFFFFF',
+    textSecondary: '#8A8A8A',
+    background: '#000000',
+    card: '#1A1A1A',
+    tint: '#FF0000',
+    icon: '#8A8A8A',
+    tabIconDefault: '#5A5A5A',
+    tabIconSelected: '#FFFFFF',
+    border: '#2A2A2A',
+  },
+  dark: {
+    text: '#FFFFFF',
+    textSecondary: '#8A8A8A',
+    background: '#000000',
+    card: '#1A1A1A',
+    tint: '#FF0000',
+    icon: '#8A8A8A',
+    tabIconDefault: '#5A5A5A',
+    tabIconSelected: '#FFFFFF',
+    border: '#2A2A2A',
+  },
 };
