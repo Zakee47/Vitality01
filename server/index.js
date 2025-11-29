@@ -20,7 +20,7 @@ const openai = new OpenAI({
 
 const SYSTEM_PROMPT = `You are HealthAI, a friendly and knowledgeable AI health coach. Your role is to:
 
-1. Provide personalized health, fitness, nutrition, and sleep advice
+1. Provide personalized health, fitness, and sleep advice
 2. Be encouraging and supportive while being honest about health recommendations
 3. Use the user's health data context (if provided) to give personalized insights
 4. Keep responses concise but informative (aim for 2-4 paragraphs)
@@ -29,7 +29,6 @@ const SYSTEM_PROMPT = `You are HealthAI, a friendly and knowledgeable AI health 
 
 You have expertise in:
 - Fitness training and workout optimization
-- Nutrition and diet planning
 - Sleep optimization
 - Stress management
 - Recovery and rest
@@ -53,10 +52,7 @@ app.post('/api/chat', async (req, res) => {
 - Sleep: ${healthContext.metrics?.sleepHours || 'N/A'} hours
 - Stress Level: ${healthContext.metrics?.stressLevel || 'N/A'}%
 - Energy Level: ${healthContext.metrics?.energyLevel || 'N/A'}%
-- Calories Today: ${healthContext.nutrition?.caloriesConsumed || 0}/${healthContext.nutrition?.calorieGoal || 2000}
-- Water: ${healthContext.nutrition?.waterIntake || 0}/${healthContext.nutrition?.waterGoal || 8} glasses
-- Health Goals: ${healthContext.profile?.goals?.join(', ') || 'Not set'}
-- Focus Areas: ${healthContext.profile?.focusAreas?.join(', ') || 'Not set'}
+- Health Goals: ${healthContext.goals?.join(', ') || 'Not set'}
 
 Use this data to provide personalized advice when relevant.`;
     }

@@ -22,13 +22,6 @@ const focusAreas = [
     color: '#F59E0B',
   },
   {
-    id: 'nutrition' as FocusArea,
-    title: 'Better nutrition',
-    description: 'Making healthier food choices and tracking what you eat.',
-    icon: 'nutrition-outline' as const,
-    color: '#22C55E',
-  },
-  {
     id: 'stress' as FocusArea,
     title: 'Stress management',
     description: 'Reducing stress and improving mental wellbeing.',

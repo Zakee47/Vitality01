@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { CircularProgress, MetricCard, ProgressBar } from '@/components/health';
+import { CircularProgress, MetricCard } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
 import { HealthColors } from '@/constants/Colors';
 
 export default function HomeScreen() {
-  const { profile, metrics, nutrition, workouts } = useHealthStore();
+  const { profile, metrics, workouts } = useHealthStore();
 
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -133,38 +133,6 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.energyPercent}>{metrics.energyLevel}%</Text>
             </View>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Nutrition</Text>
-          <View style={styles.nutritionCard}>
-            <View style={styles.nutritionHeader}>
-              <Text style={styles.nutritionLabel}>Today's foods</Text>
-              <TouchableOpacity>
-                <Ionicons name="arrow-forward" size={20} color="#6B7280" />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.macroRow}>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroEmoji}>🥬</Text>
-                <Text style={styles.macroValue}>{nutrition.consumed.protein}g</Text>
-              </View>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroEmoji}>🌾</Text>
-                <Text style={styles.macroValue}>{nutrition.consumed.carbs}g</Text>
-              </View>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroEmoji}>🥑</Text>
-                <Text style={styles.macroValue}>{nutrition.consumed.fat}g</Text>
-              </View>
-            </View>
-            <ProgressBar
-              current={nutrition.consumed.calories}
-              total={nutrition.goals.calories}
-              color={HealthColors.nutrition}
-              label="Calories"
-            />
           </View>
         </View>
 
@@ -435,45 +403,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   energyPercent: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1a1a1a',
-  },
-  nutritionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  nutritionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  nutritionLabel: {
-    fontSize: 14,
-    color: '#6B7280',
-    fontWeight: '500',
-  },
-  macroRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 24,
-    marginBottom: 16,
-  },
-  macroItem: {
-    alignItems: 'center',
-    gap: 4,
-  },
-  macroEmoji: {
-    fontSize: 20,
-  },
-  macroValue: {
     fontSize: 14,
     fontWeight: '600',
     color: '#1a1a1a',

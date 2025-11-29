@@ -7,7 +7,7 @@ export interface UserProfile {
 }
 
 export type HealthGoal = 'better_sleep' | 'improved_wellbeing' | 'lasting_fitness';
-export type FocusArea = 'sleep' | 'nutrition' | 'fitness' | 'stress';
+export type FocusArea = 'sleep' | 'fitness' | 'stress';
 
 export interface HealthMetrics {
   strain: number;
@@ -21,40 +21,6 @@ export interface HealthMetrics {
   respiratoryRate: number;
   sleepHours: number;
   energyLevel: number;
-}
-
-export interface FoodEntry {
-  id: string;
-  name: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  nutritionScore: number;
-  timestamp: Date;
-  imageUri?: string;
-}
-
-export interface NutritionGoals {
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  fiber: number;
-  sugar: number;
-}
-
-export interface DailyNutrition {
-  consumed: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-  };
-  goals: NutritionGoals;
-  foods: FoodEntry[];
-  waterMl: number;
-  waterGoal: number;
 }
 
 export interface WorkoutEntry {

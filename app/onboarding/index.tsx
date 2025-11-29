@@ -18,7 +18,7 @@ export default function WelcomeScreen() {
         <Text style={styles.emoji}>👋</Text>
         <Text style={styles.title}>Welcome to HealthAI</Text>
         <Text style={styles.subtitle}>
-          Your personal health companion, helping you track fitness, nutrition, and sleep.
+          Your personal health companion, helping you track fitness, sleep, and stress.
         </Text>
       </View>
 

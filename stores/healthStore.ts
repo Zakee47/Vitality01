@@ -2,8 +2,6 @@ import { useState, useCallback } from 'react';
 import { 
   UserProfile, 
   HealthMetrics, 
-  DailyNutrition, 
-  FoodEntry, 
   WorkoutEntry,
   ChatMessage,
   ChatSession,
@@ -33,47 +31,6 @@ const defaultMetrics: HealthMetrics = {
   energyLevel: 88,
 };
 
-const defaultNutrition: DailyNutrition = {
-  consumed: {
-    calories: 697,
-    protein: 78,
-    carbs: 67,
-    fat: 73,
-  },
-  goals: {
-    calories: 2715,
-    protein: 193,
-    carbs: 315,
-    fat: 75,
-    fiber: 38,
-    sugar: 96,
-  },
-  foods: [
-    {
-      id: '1',
-      name: 'Avocado Toast with Fried Egg',
-      calories: 279,
-      protein: 10.1,
-      carbs: 20.4,
-      fat: 17.8,
-      nutritionScore: 63,
-      timestamp: new Date(),
-    },
-    {
-      id: '2',
-      name: 'Greek Yogurt with Berries',
-      calories: 180,
-      protein: 15,
-      carbs: 22,
-      fat: 4,
-      nutritionScore: 85,
-      timestamp: new Date(),
-    }
-  ],
-  waterMl: 500,
-  waterGoal: 1892,
-};
-
 const defaultWorkouts: WorkoutEntry[] = [
   {
     id: '1',
@@ -87,7 +44,6 @@ const defaultWorkouts: WorkoutEntry[] = [
 
 let globalProfile = { ...defaultProfile };
 let globalMetrics = { ...defaultMetrics };
-let globalNutrition = { ...defaultNutrition };
 let globalWorkouts = [...defaultWorkouts];
 let globalChatSessions: ChatSession[] = [];
 let globalCurrentChat: ChatMessage[] = [];
@@ -110,7 +66,6 @@ export const useHealthStore = () => {
   return {
     profile: globalProfile,
     metrics: globalMetrics,
-    nutrition: globalNutrition,
     workouts: globalWorkouts,
     chatSessions: globalChatSessions,
     currentChat: globalCurrentChat,
@@ -132,33 +87,6 @@ export const useHealthStore = () => {
 
     completeOnboarding: () => {
       globalProfile = { ...globalProfile, onboardingCompleted: true };
-      notifyListeners();
-    },
-
-    addFoodEntry: (food: Omit<FoodEntry, 'id' | 'timestamp'>) => {
-      const newFood: FoodEntry = {
-        ...food,
-        id: Date.now().toString(),
-        timestamp: new Date(),
-      };
-      globalNutrition = {
-        ...globalNutrition,
-        foods: [...globalNutrition.foods, newFood],
-        consumed: {
-          calories: globalNutrition.consumed.calories + food.calories,
-          protein: globalNutrition.consumed.protein + food.protein,
-          carbs: globalNutrition.consumed.carbs + food.carbs,
-          fat: globalNutrition.consumed.fat + food.fat,
-        }
-      };
-      notifyListeners();
-    },
-
-    updateWater: (ml: number) => {
-      globalNutrition = {
-        ...globalNutrition,
-        waterMl: Math.min(globalNutrition.waterMl + ml, globalNutrition.waterGoal * 1.5)
-      };
       notifyListeners();
     },
 
@@ -205,7 +133,6 @@ export const getHealthContext = () => {
     name: globalProfile.name,
     goals: globalProfile.goals,
     metrics: globalMetrics,
-    nutrition: globalNutrition,
     recentWorkouts: globalWorkouts.slice(-5),
   };
 };
