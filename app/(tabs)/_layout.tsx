@@ -15,14 +15,19 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 8,
-          paddingTop: 8,
+          borderTopColor: '#F3F4F6',
+          height: Platform.OS === 'ios' ? 88 : 70,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
+          paddingTop: 12,
+          paddingHorizontal: 8,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          fontWeight: '600',
+          marginTop: 4,
+        },
+        tabBarIconStyle: {
+          marginTop: 4,
         },
       }}>
       <Tabs.Screen
@@ -30,7 +35,9 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color} />
+            <View style={styles.iconContainer}>
+              <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color} />
+            </View>
           ),
         }}
       />
@@ -39,7 +46,9 @@ export default function TabLayout() {
         options={{
           title: 'Nutrition',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'nutrition' : 'nutrition-outline'} size={24} color={color} />
+            <View style={styles.iconContainer}>
+              <Ionicons name={focused ? 'nutrition' : 'nutrition-outline'} size={22} color={color} />
+            </View>
           ),
         }}
       />
@@ -48,7 +57,9 @@ export default function TabLayout() {
         options={{
           title: 'Fitness',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'fitness' : 'fitness-outline'} size={24} color={color} />
+            <View style={styles.iconContainer}>
+              <Ionicons name={focused ? 'fitness' : 'fitness-outline'} size={22} color={color} />
+            </View>
           ),
         }}
       />
@@ -57,16 +68,21 @@ export default function TabLayout() {
         options={{
           title: 'AI Coach',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={24} color={color} />
+            <View style={styles.iconContainer}>
+              <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={22} color={color} />
+            </View>
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          href: null,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconContainer: {
+    width: 44,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
