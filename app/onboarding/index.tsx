@@ -1,41 +1,52 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/health';
 import { NothingColors } from '@/constants/Colors';
+import { useResponsive } from '@/hooks/useResponsive';
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const responsive = useResponsive();
+  const horizontalPadding = responsive.spacing.xl;
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.progressContainer}>
+      <View style={[styles.progressContainer, { paddingHorizontal: horizontalPadding }]}>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: '20%' }]} />
         </View>
       </View>
 
-      <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <View style={styles.dotGrid}>
+      <View style={[styles.content, { paddingHorizontal: responsive.spacing.xxl }]}>
+        <View style={[styles.iconContainer, { 
+          width: responsive.moderateScale(100), 
+          height: responsive.moderateScale(100), 
+          borderRadius: responsive.borderRadius.xl + 8,
+          marginBottom: responsive.spacing.xxl 
+        }]}>
+          <View style={[styles.dotGrid, { width: responsive.moderateScale(48), height: responsive.moderateScale(48), gap: responsive.spacing.sm }]}>
             {[...Array(9)].map((_, i) => (
               <View 
                 key={i} 
                 style={[
-                  styles.gridDot, 
+                  styles.gridDot,
+                  { width: responsive.moderateScale(10), height: responsive.moderateScale(10), borderRadius: responsive.moderateScale(5) },
                   (i === 1 || i === 3 || i === 5 || i === 7) && styles.gridDotActive
                 ]} 
               />
             ))}
           </View>
         </View>
-        <Text style={styles.title}>Welcome to HealthAI</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { fontSize: responsive.fontSize.xxl + 4, marginBottom: responsive.spacing.lg }]}>
+          Welcome to HealthAI
+        </Text>
+        <Text style={[styles.subtitle, { fontSize: responsive.fontSize.lg, lineHeight: responsive.fontSize.lg * 1.6 }]}>
           Your personal health companion, helping you track fitness, sleep, and stress.
         </Text>
       </View>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingHorizontal: horizontalPadding, paddingBottom: responsive.spacing.xxl }]}>
         <Button
           title="Get Started"
           onPress={() => router.push('/onboarding/name')}
@@ -51,7 +62,6 @@ const styles = StyleSheet.create({
     backgroundColor: NothingColors.background,
   },
   progressContainer: {
-    paddingHorizontal: 24,
     paddingTop: 16,
   },
   progressBar: {
@@ -68,50 +78,32 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
   },
   iconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 24,
     backgroundColor: NothingColors.card,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 32,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
   dotGrid: {
-    width: 48,
-    height: 48,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
   },
   gridDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
     backgroundColor: NothingColors.textMuted,
   },
   gridDotActive: {
     backgroundColor: NothingColors.accent,
   },
   title: {
-    fontSize: 28,
     fontWeight: '300',
     color: NothingColors.text,
     textAlign: 'center',
-    marginBottom: 16,
   },
   subtitle: {
-    fontSize: 15,
     color: NothingColors.textSecondary,
     textAlign: 'center',
-    lineHeight: 24,
   },
-  footer: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
-  },
+  footer: {},
 });

@@ -5,11 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
 import { NothingColors } from '@/constants/Colors';
+import { useResponsive } from '@/hooks/useResponsive';
 
 export default function NameScreen() {
   const router = useRouter();
   const { updateProfile } = useHealthStore();
   const [name, setName] = useState('');
+  const responsive = useResponsive();
+  const horizontalPadding = responsive.spacing.xl;
 
   const handleContinue = () => {
     if (name.trim()) {
@@ -20,9 +23,17 @@ export default function NameScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={24} color={NothingColors.text} />
+      <View style={[styles.header, { paddingHorizontal: horizontalPadding, gap: responsive.spacing.lg }]}>
+        <TouchableOpacity 
+          onPress={() => router.back()} 
+          style={[styles.backButton, { 
+            width: responsive.moderateScale(40), 
+            height: responsive.moderateScale(40), 
+            borderRadius: responsive.moderateScale(20) 
+          }]}
+          hitSlop={responsive.hitSlop}
+        >
+          <Ionicons name="chevron-back" size={responsive.iconSize.lg} color={NothingColors.text} />
         </TouchableOpacity>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: '40%' }]} />
@@ -30,16 +41,22 @@ export default function NameScreen() {
       </View>
 
       <KeyboardAvoidingView 
-        style={styles.content}
+        style={[styles.content, { paddingHorizontal: horizontalPadding, paddingTop: responsive.spacing.xxl * 1.5 }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <Text style={styles.title}>What's your name?</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { fontSize: responsive.fontSize.xxl + 2, marginBottom: responsive.spacing.sm }]}>
+          What's your name?
+        </Text>
+        <Text style={[styles.subtitle, { fontSize: responsive.fontSize.md, marginBottom: responsive.spacing.xxl + 8 }]}>
           We'll personalize your experience
         </Text>
 
         <TextInput
-          style={styles.input}
+          style={[styles.input, { 
+            fontSize: responsive.fontSize.xl + 2, 
+            padding: responsive.spacing.lg, 
+            borderRadius: responsive.borderRadius.xl 
+          }]}
           placeholder="Enter your name"
           placeholderTextColor={NothingColors.textMuted}
           value={name}
@@ -49,7 +66,7 @@ export default function NameScreen() {
         />
       </KeyboardAvoidingView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingHorizontal: horizontalPadding, paddingBottom: responsive.spacing.xxl }]}>
         <Button
           title="Continue"
           onPress={handleContinue}
@@ -68,14 +85,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
     paddingTop: 16,
-    gap: 16,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     backgroundColor: NothingColors.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -95,35 +107,23 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 48,
   },
   title: {
-    fontSize: 26,
     fontWeight: '300',
     color: NothingColors.text,
-    marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
     color: NothingColors.textSecondary,
-    marginBottom: 40,
     textAlign: 'center',
   },
   input: {
-    fontSize: 22,
     fontWeight: '300',
     color: NothingColors.text,
     textAlign: 'center',
     backgroundColor: NothingColors.card,
-    borderRadius: 16,
-    padding: 18,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
-  footer: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
-  },
+  footer: {},
 });

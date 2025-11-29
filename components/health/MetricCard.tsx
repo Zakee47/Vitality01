@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NothingColors } from '@/constants/Colors';
+import { useResponsive } from '@/hooks/useResponsive';
 
 interface MetricCardProps {
   title: string;
@@ -33,32 +34,45 @@ export function MetricCard({
   onPress,
   compact = false,
 }: MetricCardProps) {
+  const responsive = useResponsive();
+  
+  const containerPadding = compact ? responsive.spacing.md : responsive.spacing.md + 2;
+  const titleFontSize = compact ? responsive.fontSize.xs : responsive.fontSize.xs + 1;
+  const valueFontSize = compact ? responsive.fontSize.xl - 2 : responsive.fontSize.xl + 2;
+  const iconSize = compact ? responsive.iconSize.sm - 2 : responsive.iconSize.md;
+  const unitFontSize = responsive.fontSize.sm;
+  const statusFontSize = responsive.fontSize.xs;
+  const trendIconSize = responsive.iconSize.sm - 2;
+
   const content = (
-    <View style={[styles.container, compact && styles.containerCompact]}>
-      <View style={styles.header}>
+    <View style={[
+      styles.container, 
+      { padding: containerPadding, borderRadius: responsive.borderRadius.xl }
+    ]}>
+      <View style={[styles.header, { marginBottom: responsive.spacing.sm }]}>
         {icon && (
-          <Ionicons name={icon} size={compact ? 14 : 18} color={color} style={styles.icon} />
+          <Ionicons name={icon} size={iconSize} color={color} style={[styles.icon, { marginRight: responsive.spacing.xs }]} />
         )}
-        <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
+        <Text style={[styles.title, { fontSize: titleFontSize }]}>{title}</Text>
       </View>
       <View style={styles.valueContainer}>
-        <Text style={[styles.value, compact && styles.valueCompact]}>
+        <Text style={[styles.value, { fontSize: valueFontSize }]}>
           {value}
-          {unit && <Text style={styles.unit}>{unit}</Text>}
+          {unit && <Text style={[styles.unit, { fontSize: unitFontSize }]}>{unit}</Text>}
         </Text>
         {trend && (
           <Ionicons
             name={trend === 'up' ? 'trending-up' : trend === 'down' ? 'trending-down' : 'remove'}
-            size={14}
+            size={trendIconSize}
             color={trend === 'up' ? NothingColors.success : trend === 'down' ? NothingColors.accent : NothingColors.textSecondary}
-            style={styles.trendIcon}
+            style={[styles.trendIcon, { marginLeft: responsive.spacing.xs }]}
           />
         )}
       </View>
       {status && (
-        <View style={styles.statusContainer}>
-          <View style={[styles.statusDot, { backgroundColor: statusColors[status] }]} />
-          <Text style={[styles.statusText, { color: statusColors[status] }]}>
+        <View style={[styles.statusContainer, { marginTop: responsive.spacing.xs }]}>
+          <View style={[styles.statusDot, { backgroundColor: statusColors[status], width: responsive.moderateScale(6), height: responsive.moderateScale(6), marginRight: responsive.spacing.xs }]} />
+          <Text style={[styles.statusText, { color: statusColors[status], fontSize: statusFontSize }]}>
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </Text>
         </View>
@@ -68,21 +82,22 @@ export function MetricCard({
 
   if (onPress) {
     return (
-      <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={styles.touchable}>
         {content}
       </TouchableOpacity>
     );
   }
 
-  return content;
+  return <View style={styles.touchable}>{content}</View>;
 }
 
 const styles = StyleSheet.create({
+  touchable: {
+    flex: 1,
+  },
   container: {
+    flex: 1,
     backgroundColor: NothingColors.card,
-    borderRadius: 16,
-    padding: 14,
-    minWidth: 100,
     ...(Platform.OS === 'web' ? {} : {
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
@@ -91,63 +106,40 @@ const styles = StyleSheet.create({
       elevation: 3,
     }),
   },
-  containerCompact: {
-    padding: 12,
-    minWidth: 95,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
   },
-  icon: {
-    marginRight: 4,
-  },
+  icon: {},
   title: {
-    fontSize: 11,
     color: NothingColors.textSecondary,
     fontWeight: '500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-  },
-  titleCompact: {
-    fontSize: 10,
   },
   valueContainer: {
     flexDirection: 'row',
     alignItems: 'baseline',
   },
   value: {
-    fontSize: 22,
     fontWeight: '300',
     color: NothingColors.text,
     fontFamily: 'monospace',
   },
-  valueCompact: {
-    fontSize: 18,
-  },
   unit: {
-    fontSize: 12,
     fontWeight: '400',
     color: NothingColors.textSecondary,
     marginLeft: 2,
   },
-  trendIcon: {
-    marginLeft: 6,
-  },
+  trendIcon: {},
   statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6,
   },
   statusDot: {
-    width: 6,
-    height: 6,
     borderRadius: 3,
-    marginRight: 4,
   },
   statusText: {
-    fontSize: 10,
     fontWeight: '500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,

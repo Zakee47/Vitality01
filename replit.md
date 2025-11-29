@@ -65,11 +65,19 @@ NothingColors = {
 4. **Fitness Tracking**: Log workouts, view health vitals, track weekly activity
 5. **AI Health Coach**: Chat interface powered by OpenAI GPT-4o-mini for personalized health advice
 
-## Mobile Optimization
+## Mobile Optimization & Responsive Design
 - App is constrained to 430px max width on web to simulate mobile viewport
+- Responsive design system using `useResponsive` hook in `/hooks/useResponsive.ts`
+- Supports Nothing Phone series dimensions:
+  - Nothing Phone (1): 1080x2400, 6.55"
+  - Nothing Phone (2/2a): 1080x2412, 6.7"
+  - Nothing Phone (3): 1260x2800, 6.67"
+- Dynamic scaling based on screen size with moderateScale, horizontalScale, verticalScale
+- Responsive typography, spacing, icon sizes, and border radius
 - Touch targets are minimum 44x44 pixels for iOS HIG compliance
 - Haptic feedback on native platforms for tab navigation
 - Dark theme optimized for OLED displays
+- Web preview has phone-like rounded corners (40px border radius)
 
 ## Running the App
 ```bash

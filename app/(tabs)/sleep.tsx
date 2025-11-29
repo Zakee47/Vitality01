@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path, Line, Text as SvgText, Circle } from 'react-native-svg';
+import Svg, { Path, Line, Text as SvgText } from 'react-native-svg';
 import { useHealthStore } from '@/stores/healthStore';
 import { NothingColors, HealthColors } from '@/constants/Colors';
 import { SleepData } from '@/types/health';
-
-const { width } = Dimensions.get('window');
-const CHART_WIDTH = width - 80;
-const CHART_HEIGHT = 120;
+import { useResponsive } from '@/hooks/useResponsive';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -18,10 +15,12 @@ function formatHoursMinutes(hours: number): string {
   return `${h}h ${m}m`;
 }
 
-function SleepStagesChart({ data }: { data: SleepData }) {
+function SleepStagesChart({ data, chartWidth }: { data: SleepData; chartWidth: number }) {
+  const chartHeight = 120;
+  
   if (!data.stages || data.stages.length < 2) {
     return (
-      <View style={styles.chartPlaceholder}>
+      <View style={[styles.chartPlaceholder, { height: chartHeight }]}>
         <Text style={styles.chartPlaceholderText}>No detailed sleep data available</Text>
       </View>
     );
@@ -39,7 +38,7 @@ function SleepStagesChart({ data }: { data: SleepData }) {
 
   const stages = data.stages;
   const points = stages.map((s, i) => ({
-    x: (i / (stages.length - 1)) * CHART_WIDTH,
+    x: (i / (stages.length - 1)) * chartWidth,
     y: stageToY(s.stage),
   }));
 
@@ -56,7 +55,7 @@ function SleepStagesChart({ data }: { data: SleepData }) {
   const step = Math.floor(stages.length / 5);
   for (let i = 0; i < stages.length; i += step) {
     if (i < stages.length) {
-      timeLabels.push({ x: (i / (stages.length - 1)) * CHART_WIDTH, time: stages[i].time });
+      timeLabels.push({ x: (i / (stages.length - 1)) * chartWidth, time: stages[i].time });
     }
   }
 
@@ -68,13 +67,13 @@ function SleepStagesChart({ data }: { data: SleepData }) {
         <Text style={styles.chartLabel}>Light</Text>
         <Text style={styles.chartLabel}>Deep</Text>
       </View>
-      <Svg width={CHART_WIDTH} height={CHART_HEIGHT + 30}>
+      <Svg width={chartWidth} height={chartHeight + 30}>
         {[10, 35, 65, 100].map((y, i) => (
           <Line
             key={i}
             x1={0}
             y1={y}
-            x2={CHART_WIDTH}
+            x2={chartWidth}
             y2={y}
             stroke={NothingColors.border}
             strokeWidth={1}
@@ -91,7 +90,7 @@ function SleepStagesChart({ data }: { data: SleepData }) {
           <SvgText
             key={i}
             x={label.x}
-            y={CHART_HEIGHT + 20}
+            y={chartHeight + 20}
             fill={NothingColors.textSecondary}
             fontSize={10}
             textAnchor="middle"
@@ -106,6 +105,8 @@ function SleepStagesChart({ data }: { data: SleepData }) {
 
 export default function SleepScreen() {
   const { sleepData } = useHealthStore();
+  const { width } = useWindowDimensions();
+  const responsive = useResponsive();
   const last7Days = sleepData.slice(-7);
   const [selectedIndex, setSelectedIndex] = useState(last7Days.length - 1);
   
@@ -133,6 +134,11 @@ export default function SleepScreen() {
     }
   };
 
+  const horizontalPadding = responsive.spacing.lg;
+  const chartWidth = width - (horizontalPadding * 2) - 80;
+  const statCardWidth = (width - (horizontalPadding * 2) - 20) / 3;
+  const dayButtonSize = responsive.isSmallDevice ? 36 : 40;
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView 
@@ -140,14 +146,14 @@ export default function SleepScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Sleep Monitor</Text>
-          <View style={styles.headerIcon}>
-            <Ionicons name="moon" size={20} color={HealthColors.sleep} />
+        <View style={[styles.header, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={[styles.headerTitle, { fontSize: responsive.fontSize.xxl }]}>Sleep Monitor</Text>
+          <View style={[styles.headerIcon, { width: dayButtonSize, height: dayButtonSize, borderRadius: dayButtonSize / 2 }]}>
+            <Ionicons name="moon" size={responsive.iconSize.md} color={HealthColors.sleep} />
           </View>
         </View>
 
-        <View style={styles.daySelector}>
+        <View style={[styles.daySelector, { paddingHorizontal: horizontalPadding }]}>
           {last7Days.map((data, index) => {
             const dayIndex = getDayOfWeek(data.date);
             const isSelected = index === selectedIndex;
@@ -157,12 +163,15 @@ export default function SleepScreen() {
                 key={index}
                 style={[
                   styles.dayButton,
+                  { width: dayButtonSize, height: dayButtonSize, borderRadius: dayButtonSize / 2 },
                   isSelected && styles.dayButtonSelected,
                 ]}
                 onPress={() => setSelectedIndex(index)}
+                hitSlop={responsive.hitSlop}
               >
                 <Text style={[
                   styles.dayText,
+                  { fontSize: responsive.fontSize.md },
                   isSelected && styles.dayTextSelected,
                 ]}>
                   {DAYS[dayIndex]}
@@ -173,119 +182,130 @@ export default function SleepScreen() {
           })}
         </View>
 
-        <View style={styles.summaryCard}>
+        <View style={[styles.summaryCard, { marginHorizontal: horizontalPadding, padding: horizontalPadding }]}>
           <View style={styles.summaryRow}>
             <View style={styles.summaryMain}>
-              <Text style={styles.summaryValue}>{formatHoursMinutes(selectedData.totalSleep)}</Text>
-              <Text style={styles.summaryLabel}>asleep</Text>
-              <Text style={styles.summarySubtext}>{formatHoursMinutes(selectedData.timeInBed)} in bed</Text>
+              <Text style={[styles.summaryValue, { fontSize: responsive.isSmallDevice ? 28 : 36 }]}>
+                {formatHoursMinutes(selectedData.totalSleep)}
+              </Text>
+              <Text style={[styles.summaryLabel, { fontSize: responsive.fontSize.lg }]}>asleep</Text>
+              <Text style={[styles.summarySubtext, { fontSize: responsive.fontSize.sm }]}>
+                {formatHoursMinutes(selectedData.timeInBed)} in bed
+              </Text>
             </View>
             <View style={styles.qualityContainer}>
-              <Text style={[styles.qualityValue, { color: selectedData.sleepQuality >= 70 ? HealthColors.success : selectedData.sleepQuality >= 50 ? HealthColors.warning : HealthColors.danger }]}>
+              <Text style={[
+                styles.qualityValue, 
+                { fontSize: responsive.isSmallDevice ? 26 : 32, color: selectedData.sleepQuality >= 70 ? HealthColors.success : selectedData.sleepQuality >= 50 ? HealthColors.warning : HealthColors.danger }
+              ]}>
                 {selectedData.sleepQuality}%
               </Text>
-              <Text style={styles.qualityLabel}>Sleep quality</Text>
+              <Text style={[styles.qualityLabel, { fontSize: responsive.fontSize.sm }]}>Sleep quality</Text>
             </View>
           </View>
           
           <View style={styles.timeRow}>
             <View style={styles.timeItem}>
-              <Ionicons name="bed-outline" size={14} color={HealthColors.sleep} />
-              <Text style={styles.timeValue}>{selectedData.bedTime}</Text>
+              <Ionicons name="bed-outline" size={responsive.iconSize.sm} color={HealthColors.sleep} />
+              <Text style={[styles.timeValue, { fontSize: responsive.fontSize.md }]}>{selectedData.bedTime}</Text>
             </View>
             <View style={styles.timeDivider} />
             <View style={styles.timeItem}>
-              <Ionicons name="sunny-outline" size={14} color={HealthColors.warning} />
-              <Text style={styles.timeValue}>{selectedData.wakeTime}</Text>
+              <Ionicons name="sunny-outline" size={responsive.iconSize.sm} color={HealthColors.warning} />
+              <Text style={[styles.timeValue, { fontSize: responsive.fontSize.md }]}>{selectedData.wakeTime}</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>SLEEP STAGES</Text>
-          <View style={styles.chartCard}>
-            <SleepStagesChart data={selectedData} />
+        <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>SLEEP STAGES</Text>
+          <View style={[styles.chartCard, { padding: horizontalPadding }]}>
+            <SleepStagesChart data={selectedData} chartWidth={chartWidth} />
           </View>
         </View>
 
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
+        <View style={[styles.statsGrid, { paddingHorizontal: horizontalPadding }]}>
+          <View style={[styles.statCard, { width: statCardWidth, padding: responsive.spacing.md }]}>
             <View style={styles.statIconContainer}>
-              <Ionicons name="bar-chart-outline" size={18} color={HealthColors.info} />
+              <Ionicons name="bar-chart-outline" size={responsive.iconSize.md} color={HealthColors.info} />
             </View>
-            <Text style={styles.statValue}>{selectedData.regularity}%</Text>
-            <Text style={styles.statLabel}>Regularity</Text>
+            <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{selectedData.regularity}%</Text>
+            <Text style={[styles.statLabel, { fontSize: responsive.fontSize.xs }]}>Regularity</Text>
           </View>
           
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { width: statCardWidth, padding: responsive.spacing.md }]}>
             <View style={styles.statIconContainer}>
-              <Ionicons name="time-outline" size={18} color={HealthColors.sleep} />
+              <Ionicons name="time-outline" size={responsive.iconSize.md} color={HealthColors.sleep} />
             </View>
-            <Text style={styles.statValue}>{selectedData.asleepAfter} min</Text>
-            <Text style={styles.statLabel}>Asleep after</Text>
+            <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{selectedData.asleepAfter} min</Text>
+            <Text style={[styles.statLabel, { fontSize: responsive.fontSize.xs }]}>Asleep after</Text>
           </View>
           
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { width: statCardWidth, padding: responsive.spacing.md }]}>
             <View style={styles.statIconContainer}>
-              <Ionicons name="moon-outline" size={18} color={NothingColors.text} />
+              <Ionicons name="moon-outline" size={responsive.iconSize.md} color={NothingColors.text} />
             </View>
-            <Text style={styles.statValue}>{selectedData.bedTime}</Text>
-            <Text style={styles.statLabel}>Went to bed</Text>
+            <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{selectedData.bedTime}</Text>
+            <Text style={[styles.statLabel, { fontSize: responsive.fontSize.xs }]}>Went to bed</Text>
           </View>
           
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { width: statCardWidth, padding: responsive.spacing.md }]}>
             <View style={styles.statIconContainer}>
-              <Ionicons name="sunny-outline" size={18} color={HealthColors.warning} />
+              <Ionicons name="sunny-outline" size={responsive.iconSize.md} color={HealthColors.warning} />
             </View>
-            <Text style={styles.statValue}>{selectedData.wakeTime}</Text>
-            <Text style={styles.statLabel}>Woke up</Text>
+            <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{selectedData.wakeTime}</Text>
+            <Text style={[styles.statLabel, { fontSize: responsive.fontSize.xs }]}>Woke up</Text>
           </View>
           
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { width: statCardWidth, padding: responsive.spacing.md }]}>
             <View style={styles.statIconContainer}>
-              <Text style={styles.snoreIcon}>💤</Text>
+              <Text style={[styles.snoreIcon, { fontSize: responsive.fontSize.xl }]}>💤</Text>
             </View>
-            <Text style={styles.statValue}>{selectedData.snoreTime} min</Text>
-            <Text style={styles.statLabel}>Snore</Text>
+            <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{selectedData.snoreTime} min</Text>
+            <Text style={[styles.statLabel, { fontSize: responsive.fontSize.xs }]}>Snore</Text>
           </View>
           
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { width: statCardWidth, padding: responsive.spacing.md }]}>
             <View style={styles.statIconContainer}>
-              <Text style={styles.moodIcon}>{getMoodEmoji(selectedData.wakeUpMood)}</Text>
+              <Text style={[styles.moodIcon, { fontSize: responsive.fontSize.xl }]}>{getMoodEmoji(selectedData.wakeUpMood)}</Text>
             </View>
-            <Text style={styles.statValue}>{getMoodText(selectedData.wakeUpMood)}</Text>
-            <Text style={styles.statLabel}>Wake up mood</Text>
+            <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{getMoodText(selectedData.wakeUpMood)}</Text>
+            <Text style={[styles.statLabel, { fontSize: responsive.fontSize.xs }]}>Wake up mood</Text>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>VITALS DURING SLEEP</Text>
-          <View style={styles.vitalsCard}>
+        <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>VITALS DURING SLEEP</Text>
+          <View style={[styles.vitalsCard, { padding: horizontalPadding }]}>
             <View style={styles.vitalItem}>
-              <View style={styles.vitalIconContainer}>
-                <Ionicons name="heart" size={16} color={HealthColors.heart} />
+              <View style={[styles.vitalIconContainer, { width: responsive.moderateScale(36), height: responsive.moderateScale(36), borderRadius: responsive.moderateScale(18) }]}>
+                <Ionicons name="heart" size={responsive.iconSize.md} color={HealthColors.heart} />
               </View>
               <View style={styles.vitalInfo}>
-                <Text style={styles.vitalLabel}>Average Heart Rate</Text>
-                <Text style={styles.vitalValue}>{selectedData.heartRateAvg} <Text style={styles.vitalUnit}>bpm</Text></Text>
+                <Text style={[styles.vitalLabel, { fontSize: responsive.fontSize.sm }]}>Average Heart Rate</Text>
+                <Text style={[styles.vitalValue, { fontSize: responsive.fontSize.xl }]}>
+                  {selectedData.heartRateAvg} <Text style={[styles.vitalUnit, { fontSize: responsive.fontSize.sm }]}>bpm</Text>
+                </Text>
               </View>
             </View>
             <View style={styles.vitalDivider} />
             <View style={styles.vitalItem}>
-              <View style={styles.vitalIconContainer}>
-                <Ionicons name="heart-outline" size={16} color={HealthColors.success} />
+              <View style={[styles.vitalIconContainer, { width: responsive.moderateScale(36), height: responsive.moderateScale(36), borderRadius: responsive.moderateScale(18) }]}>
+                <Ionicons name="heart-outline" size={responsive.iconSize.md} color={HealthColors.success} />
               </View>
               <View style={styles.vitalInfo}>
-                <Text style={styles.vitalLabel}>Lowest Heart Rate</Text>
-                <Text style={styles.vitalValue}>{selectedData.heartRateMin} <Text style={styles.vitalUnit}>bpm</Text></Text>
+                <Text style={[styles.vitalLabel, { fontSize: responsive.fontSize.sm }]}>Lowest Heart Rate</Text>
+                <Text style={[styles.vitalValue, { fontSize: responsive.fontSize.xl }]}>
+                  {selectedData.heartRateMin} <Text style={[styles.vitalUnit, { fontSize: responsive.fontSize.sm }]}>bpm</Text>
+                </Text>
               </View>
             </View>
           </View>
         </View>
 
-        <TouchableOpacity style={styles.shareButton}>
-          <Ionicons name="share-outline" size={18} color={NothingColors.text} />
-          <Text style={styles.shareButtonText}>Share sleep report</Text>
+        <TouchableOpacity style={[styles.shareButton, { marginHorizontal: horizontalPadding, paddingVertical: responsive.spacing.md }]}>
+          <Ionicons name="share-outline" size={responsive.iconSize.md} color={NothingColors.text} />
+          <Text style={[styles.shareButtonText, { fontSize: responsive.fontSize.md }]}>Share sleep report</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -307,19 +327,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
     paddingTop: 16,
     marginBottom: 20,
   },
   headerTitle: {
-    fontSize: 24,
     fontWeight: '300',
     color: NothingColors.text,
   },
   headerIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     backgroundColor: NothingColors.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -328,14 +343,10 @@ const styles = StyleSheet.create({
   },
   daySelector: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingHorizontal: 20,
+    justifyContent: 'space-between',
     marginBottom: 24,
   },
   dayButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     backgroundColor: NothingColors.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -347,7 +358,6 @@ const styles = StyleSheet.create({
     borderColor: HealthColors.sleep,
   },
   dayText: {
-    fontSize: 14,
     fontWeight: '500',
     color: NothingColors.textSecondary,
   },
@@ -363,10 +373,8 @@ const styles = StyleSheet.create({
     backgroundColor: HealthColors.sleep,
   },
   summaryCard: {
-    marginHorizontal: 20,
     backgroundColor: NothingColors.card,
     borderRadius: 20,
-    padding: 20,
     borderWidth: 1,
     borderColor: NothingColors.border,
     marginBottom: 20,
@@ -379,18 +387,15 @@ const styles = StyleSheet.create({
   },
   summaryMain: {},
   summaryValue: {
-    fontSize: 36,
     fontWeight: '300',
     color: NothingColors.text,
     fontFamily: 'monospace',
   },
   summaryLabel: {
-    fontSize: 16,
     color: NothingColors.textSecondary,
     marginTop: -4,
   },
   summarySubtext: {
-    fontSize: 12,
     color: NothingColors.textMuted,
     marginTop: 4,
   },
@@ -398,12 +403,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   qualityValue: {
-    fontSize: 32,
     fontWeight: '300',
     fontFamily: 'monospace',
   },
   qualityLabel: {
-    fontSize: 12,
     color: NothingColors.textSecondary,
     marginTop: -2,
   },
@@ -427,16 +430,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   timeValue: {
-    fontSize: 14,
     color: NothingColors.text,
     fontFamily: 'monospace',
   },
   section: {
-    paddingHorizontal: 20,
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 11,
     fontWeight: '600',
     color: NothingColors.textSecondary,
     marginBottom: 12,
@@ -445,7 +445,6 @@ const styles = StyleSheet.create({
   chartCard: {
     backgroundColor: NothingColors.card,
     borderRadius: 16,
-    padding: 16,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
@@ -464,7 +463,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   chartPlaceholder: {
-    height: CHART_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -475,15 +473,12 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 20,
     gap: 10,
     marginBottom: 20,
   },
   statCard: {
-    width: (width - 60) / 3,
     backgroundColor: NothingColors.card,
     borderRadius: 12,
-    padding: 12,
     borderWidth: 1,
     borderColor: NothingColors.border,
     alignItems: 'center',
@@ -491,28 +486,21 @@ const styles = StyleSheet.create({
   statIconContainer: {
     marginBottom: 8,
   },
-  snoreIcon: {
-    fontSize: 18,
-  },
-  moodIcon: {
-    fontSize: 18,
-  },
+  snoreIcon: {},
+  moodIcon: {},
   statValue: {
-    fontSize: 16,
     fontWeight: '500',
     color: NothingColors.text,
     fontFamily: 'monospace',
     marginBottom: 2,
   },
   statLabel: {
-    fontSize: 10,
     color: NothingColors.textSecondary,
     textAlign: 'center',
   },
   vitalsCard: {
     backgroundColor: NothingColors.card,
     borderRadius: 16,
-    padding: 16,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
@@ -522,9 +510,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   vitalIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
     backgroundColor: NothingColors.cardSecondary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -533,18 +518,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   vitalLabel: {
-    fontSize: 12,
     color: NothingColors.textSecondary,
     marginBottom: 2,
   },
   vitalValue: {
-    fontSize: 20,
     fontWeight: '300',
     color: NothingColors.text,
     fontFamily: 'monospace',
   },
   vitalUnit: {
-    fontSize: 12,
     color: NothingColors.textSecondary,
   },
   vitalDivider: {
@@ -556,8 +538,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 20,
-    paddingVertical: 14,
     backgroundColor: NothingColors.card,
     borderRadius: 12,
     borderWidth: 1,
@@ -566,7 +546,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   shareButtonText: {
-    fontSize: 14,
     fontWeight: '500',
     color: NothingColors.text,
   },

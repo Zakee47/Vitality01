@@ -1,12 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CircularProgress, MetricCard } from '@/components/health';
 import { useHealthStore } from '@/stores/healthStore';
 import { NothingColors, HealthColors } from '@/constants/Colors';
+import { useResponsive } from '@/hooks/useResponsive';
 
 export default function HomeScreen() {
   const { profile, metrics, workouts } = useHealthStore();
+  const { width } = useWindowDimensions();
+  const responsive = useResponsive();
 
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -15,6 +18,10 @@ export default function HomeScreen() {
   });
 
   const latestWorkout = workouts[workouts.length - 1];
+  const horizontalPadding = responsive.spacing.lg;
+  
+  const ringSize = responsive.isSmallDevice ? 90 : responsive.isMediumDevice ? 105 : 120;
+  const ringStroke = responsive.isSmallDevice ? 8 : 10;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -23,30 +30,32 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingHorizontal: horizontalPadding }]}>
           <View>
-            <Text style={styles.dateText}>{today.toUpperCase()}</Text>
-            <Text style={styles.greeting}>Hello{profile.name ? `, ${profile.name}` : ''}</Text>
+            <Text style={[styles.dateText, { fontSize: responsive.fontSize.xs }]}>{today.toUpperCase()}</Text>
+            <Text style={[styles.greeting, { fontSize: responsive.fontSize.xxl }]}>
+              Hello{profile.name ? `, ${profile.name}` : ''}
+            </Text>
           </View>
-          <View style={styles.avatarContainer}>
-            <Text style={styles.avatarText}>
+          <View style={[styles.avatarContainer, { width: responsive.moderateScale(40), height: responsive.moderateScale(40), borderRadius: responsive.moderateScale(20) }]}>
+            <Text style={[styles.avatarText, { fontSize: responsive.fontSize.lg }]}>
               {profile.name ? profile.name[0].toUpperCase() : 'U'}
             </Text>
           </View>
         </View>
 
-        <View style={styles.todayCard}>
+        <View style={[styles.todayCard, { margin: horizontalPadding, padding: horizontalPadding }]}>
           <View style={styles.todayHeader}>
-            <Text style={styles.todayTitle}>Today's activities</Text>
-            <Ionicons name="ellipsis-horizontal" size={20} color={NothingColors.textSecondary} />
+            <Text style={[styles.todayTitle, { fontSize: responsive.fontSize.lg }]}>Today's activities</Text>
+            <Ionicons name="ellipsis-horizontal" size={responsive.iconSize.md} color={NothingColors.textSecondary} />
           </View>
           
           <View style={styles.activityRings}>
             <View style={styles.ringContainer}>
               <CircularProgress
                 value={metrics.strain}
-                size={120}
-                strokeWidth={10}
+                size={ringSize}
+                strokeWidth={ringStroke}
                 color={HealthColors.strain}
                 label="Strain"
               />
@@ -54,8 +63,8 @@ export default function HomeScreen() {
             <View style={styles.ringContainer}>
               <CircularProgress
                 value={metrics.recovery}
-                size={120}
-                strokeWidth={10}
+                size={ringSize}
+                strokeWidth={ringStroke}
                 color={HealthColors.recovery}
                 label="Recovery"
               />
@@ -63,8 +72,8 @@ export default function HomeScreen() {
             <View style={styles.ringContainer}>
               <CircularProgress
                 value={metrics.sleep}
-                size={120}
-                strokeWidth={10}
+                size={ringSize}
+                strokeWidth={ringStroke}
                 color={HealthColors.sleep}
                 label="Sleep"
               />
@@ -74,38 +83,39 @@ export default function HomeScreen() {
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <View style={[styles.statDot, { backgroundColor: HealthColors.strain }]} />
-              <Text style={styles.statLabel}>Calories (kcal)</Text>
-              <Text style={styles.statValue}>{latestWorkout?.calories || 0}/200</Text>
+              <Text style={[styles.statLabel, { fontSize: responsive.fontSize.md }]}>Calories (kcal)</Text>
+              <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{latestWorkout?.calories || 0}/200</Text>
             </View>
             <View style={styles.statItem}>
               <View style={[styles.statDot, { backgroundColor: NothingColors.textMuted }]} />
-              <Text style={styles.statLabel}>Exercise (min)</Text>
-              <Text style={styles.statValue}>{latestWorkout?.duration || 0}/30</Text>
+              <Text style={[styles.statLabel, { fontSize: responsive.fontSize.md }]}>Exercise (min)</Text>
+              <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>{latestWorkout?.duration || 0}/30</Text>
             </View>
             <View style={styles.statItem}>
               <View style={[styles.statDot, { backgroundColor: NothingColors.textMuted }]} />
-              <Text style={styles.statLabel}>Stand (time)</Text>
-              <Text style={styles.statValue}>8/12</Text>
+              <Text style={[styles.statLabel, { fontSize: responsive.fontSize.md }]}>Stand (time)</Text>
+              <Text style={[styles.statValue, { fontSize: responsive.fontSize.lg }]}>8/12</Text>
             </View>
           </View>
 
           <View style={styles.stepsRow}>
-            <Ionicons name="walk-outline" size={18} color={NothingColors.text} />
-            <Text style={styles.stepsLabel}>Steps</Text>
-            <Text style={styles.stepsValue}>2400/4000</Text>
+            <Ionicons name="walk-outline" size={responsive.iconSize.md} color={NothingColors.text} />
+            <Text style={[styles.stepsLabel, { fontSize: responsive.fontSize.md }]}>Steps</Text>
+            <Text style={[styles.stepsValue, { fontSize: responsive.fontSize.lg }]}>2400/4000</Text>
           </View>
         </View>
 
-        <View style={styles.row}>
-          <View style={[styles.card, styles.cardHalf]}>
-            <Text style={styles.cardTitle}>Custom running coach</Text>
-            <Text style={styles.cardSubtitle}>Next run in 1 day</Text>
-            <View style={styles.dotProgress}>
+        <View style={[styles.row, { paddingHorizontal: horizontalPadding, gap: responsive.spacing.md }]}>
+          <View style={[styles.card, styles.cardHalf, { padding: horizontalPadding }]}>
+            <Text style={[styles.cardTitle, { fontSize: responsive.fontSize.md }]}>Custom running coach</Text>
+            <Text style={[styles.cardSubtitle, { fontSize: responsive.fontSize.sm }]}>Next run in 1 day</Text>
+            <View style={[styles.dotProgress, { gap: responsive.spacing.xs }]}>
               {[1, 2, 3, 4, 5, 6, 7].map((i) => (
                 <View 
                   key={i} 
                   style={[
-                    styles.dot, 
+                    styles.dot,
+                    { width: responsive.moderateScale(12), height: responsive.moderateScale(12), borderRadius: responsive.moderateScale(6) }, 
                     i <= 3 ? styles.dotActive : styles.dotInactive,
                     i === 3 && styles.dotCurrent
                   ]} 
@@ -113,32 +123,32 @@ export default function HomeScreen() {
               ))}
             </View>
             <View style={styles.progressLabel}>
-              <Text style={styles.progressText}>1/7</Text>
-              <Text style={styles.progressText}>7/7</Text>
+              <Text style={[styles.progressText, { fontSize: responsive.fontSize.xs }]}>1/7</Text>
+              <Text style={[styles.progressText, { fontSize: responsive.fontSize.xs }]}>7/7</Text>
             </View>
           </View>
-          <View style={[styles.card, styles.cardHalf, styles.cardDark]}>
-            <View style={styles.pieChart}>
-              <View style={styles.pieSlice} />
+          <View style={[styles.card, styles.cardHalf, styles.cardDark, { padding: horizontalPadding }]}>
+            <View style={[styles.pieChart, { width: responsive.moderateScale(80), height: responsive.moderateScale(80), borderRadius: responsive.moderateScale(40) }]}>
+              <View style={[styles.pieSlice, { width: responsive.moderateScale(40), height: responsive.moderateScale(80) }]} />
             </View>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>STRESS & ENERGY</Text>
-          <View style={styles.stressCard}>
+        <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>STRESS & ENERGY</Text>
+          <View style={[styles.stressCard, { padding: horizontalPadding }]}>
             <View style={styles.stressHeader}>
               <View>
                 <View style={styles.stressIndicator}>
                   <View style={[styles.stressStatus, { backgroundColor: HealthColors.success }]} />
-                  <Text style={styles.stressLabel}>Today's stress</Text>
+                  <Text style={[styles.stressLabel, { fontSize: responsive.fontSize.md }]}>Today's stress</Text>
                 </View>
-                <Text style={styles.lastUpdated}>Last updated at 7:54 AM</Text>
+                <Text style={[styles.lastUpdated, { fontSize: responsive.fontSize.xs }]}>Last updated at 7:54 AM</Text>
               </View>
               <CircularProgress
                 value={metrics.stressLevel}
                 maxValue={100}
-                size={60}
+                size={responsive.moderateScale(60)}
                 strokeWidth={5}
                 color={HealthColors.success}
                 showValue={true}
@@ -147,31 +157,31 @@ export default function HomeScreen() {
             </View>
             <View style={styles.stressStats}>
               <View style={styles.stressStat}>
-                <Text style={[styles.stressValue, { color: HealthColors.strain }]}>36</Text>
-                <Text style={styles.stressStatLabel}>Highest</Text>
+                <Text style={[styles.stressValue, { color: HealthColors.strain, fontSize: responsive.fontSize.xxxl }]}>36</Text>
+                <Text style={[styles.stressStatLabel, { fontSize: responsive.fontSize.xs }]}>Highest</Text>
               </View>
               <View style={styles.stressStat}>
-                <Text style={[styles.stressValue, { color: HealthColors.success }]}>6</Text>
-                <Text style={styles.stressStatLabel}>Lowest</Text>
+                <Text style={[styles.stressValue, { color: HealthColors.success, fontSize: responsive.fontSize.xxxl }]}>6</Text>
+                <Text style={[styles.stressStatLabel, { fontSize: responsive.fontSize.xs }]}>Lowest</Text>
               </View>
               <View style={styles.stressStat}>
-                <Text style={[styles.stressValue, { color: NothingColors.text }]}>11</Text>
-                <Text style={styles.stressStatLabel}>Average</Text>
+                <Text style={[styles.stressValue, { color: NothingColors.text, fontSize: responsive.fontSize.xxxl }]}>11</Text>
+                <Text style={[styles.stressStatLabel, { fontSize: responsive.fontSize.xs }]}>Average</Text>
               </View>
             </View>
-            <View style={styles.energyBar}>
-              <Ionicons name="flash" size={16} color={HealthColors.warning} />
+            <View style={[styles.energyBar, { padding: responsive.spacing.md, gap: responsive.spacing.sm }]}>
+              <Ionicons name="flash" size={responsive.iconSize.sm} color={HealthColors.warning} />
               <View style={styles.energyTrack}>
                 <View style={[styles.energyFill, { width: `${metrics.energyLevel}%` }]} />
               </View>
-              <Text style={styles.energyPercent}>{metrics.energyLevel}%</Text>
+              <Text style={[styles.energyPercent, { fontSize: responsive.fontSize.md }]}>{metrics.energyLevel}%</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>HEALTH MONITOR</Text>
-          <View style={styles.vitalsGrid}>
+        <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={[styles.sectionTitle, { fontSize: responsive.fontSize.xs }]}>HEALTH MONITOR</Text>
+          <View style={[styles.vitalsGrid, { gap: responsive.spacing.sm }]}>
             <MetricCard
               title="RR"
               value={metrics.respiratoryRate}
@@ -247,25 +257,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
     paddingTop: 16,
   },
   dateText: {
-    fontSize: 11,
     color: NothingColors.textSecondary,
     fontWeight: '500',
     letterSpacing: 1,
   },
   greeting: {
-    fontSize: 24,
     color: NothingColors.text,
     fontWeight: '300',
     marginTop: 4,
   },
   avatarContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     backgroundColor: NothingColors.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -273,15 +277,12 @@ const styles = StyleSheet.create({
     borderColor: NothingColors.border,
   },
   avatarText: {
-    fontSize: 16,
     fontWeight: '500',
     color: NothingColors.text,
   },
   todayCard: {
-    margin: 20,
     backgroundColor: NothingColors.card,
     borderRadius: 20,
-    padding: 20,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
@@ -292,7 +293,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   todayTitle: {
-    fontSize: 16,
     fontWeight: '500',
     color: NothingColors.text,
   },
@@ -320,11 +320,9 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     flex: 1,
-    fontSize: 14,
     color: NothingColors.text,
   },
   statValue: {
-    fontSize: 16,
     fontFamily: 'monospace',
     color: NothingColors.text,
     fontWeight: '300',
@@ -338,26 +336,21 @@ const styles = StyleSheet.create({
   },
   stepsLabel: {
     flex: 1,
-    fontSize: 14,
     color: NothingColors.text,
     marginLeft: 8,
   },
   stepsValue: {
-    fontSize: 16,
     fontFamily: 'monospace',
     color: NothingColors.text,
     fontWeight: '300',
   },
   row: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    gap: 12,
     marginBottom: 20,
   },
   card: {
     backgroundColor: NothingColors.card,
     borderRadius: 16,
-    padding: 16,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
@@ -368,26 +361,19 @@ const styles = StyleSheet.create({
     backgroundColor: NothingColors.cardSecondary,
   },
   cardTitle: {
-    fontSize: 14,
     fontWeight: '500',
     color: NothingColors.text,
     marginBottom: 4,
   },
   cardSubtitle: {
-    fontSize: 12,
     color: NothingColors.textSecondary,
     marginBottom: 16,
   },
   dotProgress: {
     flexDirection: 'row',
-    gap: 6,
     marginBottom: 4,
   },
-  dot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
+  dot: {},
   dotActive: {
     backgroundColor: HealthColors.strain,
   },
@@ -402,31 +388,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   progressText: {
-    fontSize: 10,
     color: NothingColors.textMuted,
     fontFamily: 'monospace',
   },
   pieChart: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
     backgroundColor: NothingColors.textMuted,
     alignSelf: 'center',
     overflow: 'hidden',
   },
   pieSlice: {
-    width: 40,
-    height: 80,
     backgroundColor: NothingColors.cardSecondary,
     position: 'absolute',
     left: 0,
   },
   section: {
-    paddingHorizontal: 20,
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 11,
     fontWeight: '600',
     color: NothingColors.textSecondary,
     marginBottom: 12,
@@ -435,7 +413,6 @@ const styles = StyleSheet.create({
   stressCard: {
     backgroundColor: NothingColors.card,
     borderRadius: 16,
-    padding: 16,
     borderWidth: 1,
     borderColor: NothingColors.border,
   },
@@ -456,12 +433,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   stressLabel: {
-    fontSize: 14,
     color: NothingColors.text,
     fontWeight: '500',
   },
   lastUpdated: {
-    fontSize: 11,
     color: NothingColors.textMuted,
     marginTop: 4,
     marginLeft: 16,
@@ -474,12 +449,10 @@ const styles = StyleSheet.create({
   },
   stressStat: {},
   stressValue: {
-    fontSize: 28,
     fontWeight: '300',
     fontFamily: 'monospace',
   },
   stressStatLabel: {
-    fontSize: 11,
     color: NothingColors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -489,8 +462,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: NothingColors.cardSecondary,
     borderRadius: 8,
-    padding: 12,
-    gap: 10,
   },
   energyTrack: {
     flex: 1,
@@ -505,7 +476,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   energyPercent: {
-    fontSize: 14,
     fontWeight: '500',
     color: NothingColors.text,
     fontFamily: 'monospace',
@@ -513,6 +483,5 @@ const styles = StyleSheet.create({
   vitalsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
   },
 });
