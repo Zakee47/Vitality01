@@ -451,6 +451,8 @@ const styles = StyleSheet.create({
   workoutGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 12,
   },
   workoutTypeCard: {
     backgroundColor: NothingColors.card,
