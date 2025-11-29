@@ -64,9 +64,13 @@ export default function FitnessScreen() {
     return getWorkoutsForWeek(selectedDate);
   }, [selectedDate, workouts]);
 
+  const dailyGoal = 30;
+  const dailyMinutes = dayWorkouts.reduce((acc, w) => acc + w.duration, 0);
+  const dailyProgress = Math.min((dailyMinutes / dailyGoal) * 100, 100);
+  const dailyCalories = dayWorkouts.reduce((acc, w) => acc + w.calories, 0);
+  
   const weeklyGoal = 150;
   const weeklyMinutes = weekWorkouts.reduce((acc, w) => acc + w.duration, 0);
-  const weeklyProgress = Math.min((weeklyMinutes / weeklyGoal) * 100, 100);
   const weeklyCalories = weekWorkouts.reduce((acc, w) => acc + w.calories, 0);
   
   const horizontalPadding = responsive.spacing.lg;
@@ -118,31 +122,31 @@ export default function FitnessScreen() {
 
         <View style={[styles.overviewCard, { margin: horizontalPadding, padding: horizontalPadding }]}>
           <View style={styles.overviewHeader}>
-            <Text style={[styles.overviewTitle, { fontSize: responsive.fontSize.lg }]}>Weekly Activity</Text>
-            <Text style={[styles.overviewGoal, { fontSize: responsive.fontSize.md }]}>{weeklyMinutes}/{weeklyGoal} min</Text>
+            <Text style={[styles.overviewTitle, { fontSize: responsive.fontSize.lg }]}>Daily Activity</Text>
+            <Text style={[styles.overviewGoal, { fontSize: responsive.fontSize.md }]}>{dailyMinutes}/{dailyGoal} min</Text>
           </View>
           <View style={styles.overviewContent}>
             <CircularProgress
-              value={weeklyProgress}
+              value={dailyProgress}
               size={ringSize}
               strokeWidth={responsive.isSmallDevice ? 8 : 10}
-              color={HealthColors.success}
+              color={dailyProgress >= 100 ? HealthColors.success : dailyProgress > 0 ? HealthColors.warning : NothingColors.textSecondary}
               showValue={true}
             />
             <View style={[styles.overviewStats, { marginLeft: responsive.spacing.xl, gap: responsive.spacing.md }]}>
               <View style={[styles.overviewStat, { gap: responsive.spacing.sm }]}>
                 <Ionicons name="flame-outline" size={responsive.iconSize.md} color={HealthColors.strain} />
-                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{weeklyCalories}</Text>
+                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{dailyCalories}</Text>
                 <Text style={[styles.overviewStatLabel, { fontSize: responsive.fontSize.xs }]}>Calories</Text>
               </View>
               <View style={[styles.overviewStat, { gap: responsive.spacing.sm }]}>
                 <Ionicons name="fitness-outline" size={responsive.iconSize.md} color={HealthColors.success} />
-                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{weekWorkouts.length}</Text>
+                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{dayWorkouts.length}</Text>
                 <Text style={[styles.overviewStatLabel, { fontSize: responsive.fontSize.xs }]}>Workouts</Text>
               </View>
               <View style={[styles.overviewStat, { gap: responsive.spacing.sm }]}>
                 <Ionicons name="time-outline" size={responsive.iconSize.md} color={HealthColors.info} />
-                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{weeklyMinutes}</Text>
+                <Text style={[styles.overviewStatValue, { fontSize: responsive.fontSize.xl }]}>{dailyMinutes}</Text>
                 <Text style={[styles.overviewStatLabel, { fontSize: responsive.fontSize.xs }]}>Minutes</Text>
               </View>
             </View>
