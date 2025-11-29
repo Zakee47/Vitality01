@@ -5,7 +5,6 @@ import { ChatBubble } from '@/components/health';
 import { useHealthStore, getHealthContext } from '@/stores/healthStore';
 import { NothingColors, HealthColors } from '@/constants/Colors';
 
-const API_BASE_URL = 'https://304f23ab-b9ed-4b4b-9995-643e1e194e68-00-2t1failkd459g.spock.replit.dev';
 
 const fallbackResponses: Record<string, string> = {
   'vo2': `To improve your VO2 Max, the key is consistent cardio training:
@@ -80,7 +79,9 @@ export default function ChatScreen() {
       }));
       chatHistory.push({ role: 'user', content: userMessage });
 
-      const response = await fetch(`${API_BASE_URL}/api/chat`, {
+      console.log('Calling API...');
+
+      const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -91,8 +92,12 @@ export default function ChatScreen() {
         }),
       });
 
+      console.log('API response status:', response.status);
+
       if (!response.ok) {
-        throw new Error('API request failed');
+        const errorText = await response.text();
+        console.error('API error response:', errorText);
+        throw new Error(`API request failed: ${response.status}`);
       }
 
       const data = await response.json();
@@ -102,7 +107,7 @@ export default function ChatScreen() {
         content: data.response,
       });
     } catch (error) {
-      console.log('API error, using fallback response');
+      console.error('API error:', error);
       const fallbackResponse = getFallbackResponse(userMessage);
       addChatMessage({
         role: 'assistant',

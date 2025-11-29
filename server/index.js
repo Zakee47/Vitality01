@@ -1,8 +1,8 @@
 const express = require('express');
+const { createProxyMiddleware } = require('http-proxy-middleware');
 const OpenAI = require('openai');
 
 const app = express();
-app.use(express.json());
 
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
@@ -13,6 +13,8 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+app.use('/api', express.json());
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -138,7 +140,32 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-const PORT = process.env.API_PORT || 3001;
+const expoProxy = createProxyMiddleware({
+  target: 'http://localhost:8081',
+  changeOrigin: true,
+  ws: true,
+  logLevel: 'warn',
+  headers: {
+    'Origin': 'http://localhost:8081',
+  },
+  onProxyReq: (proxyReq, req, res) => {
+    proxyReq.setHeader('Origin', 'http://localhost:8081');
+    proxyReq.setHeader('Host', 'localhost:8081');
+  },
+  onError: (err, req, res) => {
+    console.log('Proxy error (Expo may still be starting):', err.message);
+    if (res.writeHead) {
+      res.writeHead(503, { 'Content-Type': 'text/html' });
+      res.end('<html><body><h1>Loading...</h1><p>The app is starting up. Please refresh in a moment.</p><script>setTimeout(() => location.reload(), 3000);</script></body></html>');
+    }
+  }
+});
+
+app.use('/', expoProxy);
+
+const PORT = 5000;
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Health AI API server running on port ${PORT}`);
+  console.log(`Health AI server running on port ${PORT}`);
+  console.log(`API available at /api/chat`);
+  console.log(`Proxying other requests to Expo on port 8081`);
 });

@@ -105,13 +105,17 @@ The AI can answer questions like:
 ```bash
 npm run dev
 ```
-This runs both the Express API server (port 3001) and the Expo web app (port 5000) with tunnel mode enabled.
+This runs the unified server architecture:
+- Express API server on port 5000 (main entry point)
+- Expo web app on port 8081 (proxied through Express)
+- API routes accessible at `/api/chat` and `/api/health`
+
+The Express server acts as a reverse proxy, serving both the React Native web app and API endpoints on a single port for seamless browser access.
 
 ### Mobile Device Testing
-The app uses `--tunnel` mode via ngrok, which creates a public URL for mobile device connectivity:
 - Scan the QR code with Expo Go (Android) or Camera app (iOS)
 - Works from any network (not just local WiFi)
-- Tunnel URL format: `exp://xxxxx-anonymous-5000.exp.direct`
+- Native mobile apps connect directly to Expo on port 8081
 
 ## Environment Variables
 - `OPENAI_API_KEY`: Required for AI chat functionality (stored as secret)
@@ -136,10 +140,10 @@ The app uses `--tunnel` mode via ngrok, which creates a public URL for mobile de
 - expo-haptics: Haptic feedback
 
 ## Recent Updates
+- **Fixed AI Coach connectivity**: Unified server architecture with Express proxy serving both API and Expo on port 5000
+- **Comprehensive health context**: AI coach now has full access to 30-day sleep and fitness history for personalized advice
 - Added Sleep Monitor page with day selector, sleep stages chart, quality metrics, and vitals during sleep
-- Enabled tunnel mode for mobile device connectivity via QR code scanning
 - Complete UI redesign to Nothing Phone aesthetic (dark theme, red accents, minimal design)
-- Removed nutrition tracking feature and all related components
 - App now focuses on fitness, sleep, and stress management
 - Now 4 tabs: Home, Sleep, Fitness, AI Coach
 - Updated all components and screens with new color palette
