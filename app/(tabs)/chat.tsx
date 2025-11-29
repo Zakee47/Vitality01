@@ -159,6 +159,67 @@ export default function ChatScreen() {
     "Analyze my health data this week",
   ];
 
+  const handleSuggestedQuestion = async (question: string) => {
+    if (isLoading) return;
+    
+    setMessage(question);
+    
+    addChatMessage({
+      role: 'user',
+      content: question,
+    });
+
+    setIsLoading(true);
+
+    try {
+      const healthContext = getHealthContext();
+      
+      const chatHistory = currentChat.map(msg => ({
+        role: msg.role,
+        content: msg.content
+      }));
+      chatHistory.push({ role: 'user', content: question });
+
+      console.log('Calling API...');
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: chatHistory,
+          healthContext: healthContext,
+        }),
+      });
+
+      console.log('API response status:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API error response:', errorText);
+        throw new Error(`API request failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      addChatMessage({
+        role: 'assistant',
+        content: data.response,
+      });
+    } catch (error) {
+      console.error('API error:', error);
+      const fallbackResponse = getFallbackResponse(question);
+      addChatMessage({
+        role: 'assistant',
+        content: fallbackResponse,
+      });
+    } finally {
+      setIsLoading(false);
+      setMessage('');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -235,7 +296,7 @@ export default function ChatScreen() {
                     <TouchableOpacity
                       key={index}
                       style={styles.suggestionButton}
-                      onPress={() => setMessage(question)}
+                      onPress={() => handleSuggestedQuestion(question)}
                     >
                       <Text style={styles.suggestionText}>{question}</Text>
                       <Ionicons name="arrow-forward" size={16} color={NothingColors.accent} />
@@ -267,7 +328,7 @@ export default function ChatScreen() {
                 <TouchableOpacity
                   key={index}
                   style={styles.followUpButton}
-                  onPress={() => setMessage(question)}
+                  onPress={() => handleSuggestedQuestion(question)}
                 >
                   <Text style={styles.followUpText}>{question}</Text>
                   <Ionicons name="arrow-forward" size={14} color={NothingColors.accent} />
