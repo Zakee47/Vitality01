@@ -5,7 +5,7 @@
   <sub>An Expo health-tracking prototype with onboarding, dashboards, and a chat interface.</sub>
 </p>
 
-![The HealthAI welcome screen in the actual Expo web app](docs/readme/overview.jpg)
+![HealthAI's goal-selection step in the actual Expo web app](docs/readme/overview.jpg)
 
 ## ▍The demo
 
